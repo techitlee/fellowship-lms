@@ -2919,6 +2919,10 @@ function showScanPreview(id,base64,mediaType){
         <button id="sync-signin">Sign in</button>
         <button id="sync-signup">Create account</button>
       </div>
+      <div style="text-align:center;font-size:11px;color:#9ca3af;margin:12px 0 6px">— or —</div>
+      <button id="sync-google" style="width:100%;padding:9px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;border:1.5px solid #e5e7eb;background:#fff;display:flex;align-items:center;justify-content:center;gap:8px">
+        <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" width="16" height="16" alt=""> Sign in with Google
+      </button>
       <div id="sync-msg"></div>
     </div>
     <div id="sync-account" style="display:none">
@@ -2958,6 +2962,19 @@ function showScanPreview(id,base64,mediaType){
 
   q('sync-signin').onclick = () => { const e=q('sync-email').value.trim(), p=q('sync-pass').value; if(!e||!p) return msg('Enter email and password.'); msg('Signing in…', true); auth.signInWithEmailAndPassword(e,p).then(()=>{ msg('Signed in!', true); setTimeout(closeModal,600); }).catch(err=>msg(err.message)); };
   q('sync-signup').onclick = () => { const e=q('sync-email').value.trim(), p=q('sync-pass').value; if(!e||!p) return msg('Enter email and password.'); msg('Creating account…', true); auth.createUserWithEmailAndPassword(e,p).then(()=>{ msg('Account created!', true); setTimeout(closeModal,600); }).catch(err=>msg(err.message)); };
+  q('sync-google').onclick = () => {
+    const provider = new firebase.auth.GoogleAuthProvider();
+    msg('Opening Google…', true);
+    auth.signInWithPopup(provider)
+      .then(()=>{ msg('Signed in!', true); setTimeout(closeModal,600); })
+      .catch(err=>{
+        // Popups are blocked inside installed iPhone apps — fall back to redirect.
+        if (['auth/popup-blocked','auth/operation-not-supported-in-this-environment','auth/cancelled-popup-request','auth/popup-closed-by-user'].includes(err.code)) {
+          auth.signInWithRedirect(provider);
+        } else { msg(err.message); }
+      });
+  };
+  auth.getRedirectResult().catch(e=>console.log('redirect result err', e));
   q('sync-signout').onclick = () => { auth.signOut().then(refreshModal); };
 
   // ---------- sync engine ----------
