@@ -964,7 +964,7 @@ const LEVEL_LABELS=["","Observe only","Direct supervision","Indirect supervision
 // STATE
 // ═══════════════════════════════════════════════════
 function ls(k,def){try{const v=localStorage.getItem(k);return v?JSON.parse(v):def}catch{return def}}
-function sw(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{alert('Storage full.')}}
+function sw(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{alert('Storage full.')}if(window.__cloudPush)window.__cloudPush(k);}
 
 const state={
   objectives:ls('lms_obj',{
@@ -2857,6 +2857,132 @@ function showScanPreview(id,base64,mediaType){
 <input type="file" id="scan-patient-input" accept="image/*" capture="environment" style="display:none" onchange="handlePatientScan(this.files[0]);this.value=''">
 <input type="file" id="scan-opnote-input" accept="image/*" capture="environment" style="display:none" onchange="handleOpNoteScan(this.files[0]);this.value=''">
 <input type="file" id="scan-implant-input" accept="image/*" capture="environment" style="display:none" onchange="handleImplantScan(this.files[0]);this.value=''">
+
+<!-- ═══════════ CLOUD SYNC (Firebase) ═══════════ -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+(function(){
+  const firebaseConfig = {
+    apiKey: "AIzaSyAV815YdJnxoyvtBtinMvq4uMX7WMTfyvA",
+    authDomain: "fellowship-lms.firebaseapp.com",
+    projectId: "fellowship-lms",
+    storageBucket: "fellowship-lms.firebasestorage.app",
+    messagingSenderId: "1039826214008",
+    appId: "1:1039826214008:web:2d3d05ca366e11d054e18d"
+  };
+  // Every piece of your logged data lives under one of these keys.
+  const SYNC_KEYS = ['lms_obj','lms_obj_checked','lms_topics','lms_topics_done','lms_cases','lms_conf','lms_epa_entries','lms_research','lms_ward','lms_ward_list'];
+
+  if (typeof firebase === 'undefined') { console.log('Firebase SDK unavailable (offline?) — app runs normally, no sync.'); return; }
+  let db, auth, user = null, unsub = null, applying = false, pushTimer = null;
+  try { firebase.initializeApp(firebaseConfig); auth = firebase.auth(); db = firebase.firestore(); }
+  catch (e) { console.log('Firebase init error:', e); return; }
+
+  const deviceId = (function(){ let d = localStorage.getItem('lms_device_id'); if(!d){ d = Math.random().toString(36).slice(2)+Date.now().toString(36); localStorage.setItem('lms_device_id', d);} return d; })();
+
+  // ---------- styling ----------
+  const css = document.createElement('style');
+  css.textContent = `
+  #sync-btn{margin-left:12px;background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.35);padding:6px 12px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
+  #sync-btn:hover{background:rgba(255,255,255,.25)}
+  #sync-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:9999}
+  #sync-overlay.open{display:flex}
+  #sync-modal{background:#fff;border-radius:12px;padding:22px;width:330px;max-width:90vw;box-shadow:0 10px 40px rgba(0,0,0,.25);position:relative}
+  #sync-modal h3{color:#1a56a4;font-size:16px;margin-bottom:4px}
+  #sync-modal p.sub{font-size:12px;color:#6b7280;margin-bottom:8px;line-height:1.4}
+  #sync-modal label{display:block;font-size:11px;font-weight:700;color:#6b7280;text-transform:uppercase;margin:10px 0 3px;letter-spacing:.04em}
+  #sync-modal input{width:100%;padding:9px 10px;border:1.5px solid #e5e7eb;border-radius:8px;font-size:14px}
+  #sync-modal .row{display:flex;gap:8px;margin-top:16px}
+  #sync-modal .row button{flex:1;padding:9px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;border:none}
+  #sync-signin{background:#1a56a4;color:#fff}
+  #sync-signup{background:#fff;border:1.5px solid #1a56a4;color:#1a56a4}
+  #sync-signout{background:#fee2e2;color:#b91c1c}
+  #sync-msg{font-size:12px;margin-top:10px;min-height:16px}
+  #sync-close{position:absolute;top:12px;right:15px;cursor:pointer;color:#9ca3af;font-size:22px;line-height:1}`;
+  document.head.appendChild(css);
+
+  const overlay = document.createElement('div');
+  overlay.id = 'sync-overlay';
+  overlay.innerHTML = `
+  <div id="sync-modal">
+    <span id="sync-close">&times;</span>
+    <h3>&#9729;&#65039; Cloud Sync</h3>
+    <p class="sub">Log in with the <b>same email</b> on your iPhone and Mac to keep them in sync automatically.</p>
+    <div id="sync-forms">
+      <label>Email</label>
+      <input id="sync-email" type="email" autocomplete="username" placeholder="you@example.com">
+      <label>Password</label>
+      <input id="sync-pass" type="password" autocomplete="current-password" placeholder="at least 6 characters">
+      <div class="row">
+        <button id="sync-signin">Sign in</button>
+        <button id="sync-signup">Create account</button>
+      </div>
+      <div id="sync-msg"></div>
+    </div>
+    <div id="sync-account" style="display:none">
+      <p class="sub">Signed in as <b id="sync-who"></b>.<br>Your data syncs automatically across devices.</p>
+      <div class="row"><button id="sync-signout">Sign out</button></div>
+    </div>
+  </div>`;
+  document.body.appendChild(overlay);
+
+  const q = id => document.getElementById(id);
+  const msg = (t, ok) => { const m = q('sync-msg'); if(m){ m.textContent = t; m.style.color = ok ? '#0e7c5e' : '#dc2626'; } };
+
+  function addBtn(){
+    const hdr = document.querySelector('.app-header');
+    if (hdr && !q('sync-btn')){
+      const b = document.createElement('button');
+      b.id = 'sync-btn'; b.textContent = '☁️ Sync';
+      b.onclick = openModal; hdr.appendChild(b); setBtn();
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addBtn); else addBtn();
+
+  function openModal(){ refreshModal(); overlay.classList.add('open'); }
+  function closeModal(){ overlay.classList.remove('open'); }
+  overlay.addEventListener('click', e => { if (e.target === overlay) closeModal(); });
+  q('sync-close').onclick = closeModal;
+
+  function refreshModal(){
+    if (user){ q('sync-forms').style.display='none'; q('sync-account').style.display='block'; q('sync-who').textContent = user.email; }
+    else { q('sync-forms').style.display='block'; q('sync-account').style.display='none'; msg(''); }
+  }
+  function setBtn(){
+    const b = q('sync-btn'); if(!b) return;
+    b.textContent = user ? '☁️ Synced ✓' : '☁️ Sync';
+    b.title = user ? ('Signed in as ' + user.email) : 'Set up cloud sync';
+  }
+
+  q('sync-signin').onclick = () => { const e=q('sync-email').value.trim(), p=q('sync-pass').value; if(!e||!p) return msg('Enter email and password.'); msg('Signing in…', true); auth.signInWithEmailAndPassword(e,p).then(()=>{ msg('Signed in!', true); setTimeout(closeModal,600); }).catch(err=>msg(err.message)); };
+  q('sync-signup').onclick = () => { const e=q('sync-email').value.trim(), p=q('sync-pass').value; if(!e||!p) return msg('Enter email and password.'); msg('Creating account…', true); auth.createUserWithEmailAndPassword(e,p).then(()=>{ msg('Account created!', true); setTimeout(closeModal,600); }).catch(err=>msg(err.message)); };
+  q('sync-signout').onclick = () => { auth.signOut().then(refreshModal); };
+
+  // ---------- sync engine ----------
+  function collect(){ const o={}; SYNC_KEYS.forEach(k=>{ const v=localStorage.getItem(k); if(v!=null) o[k]=v; }); return o; }
+  window.__cloudPush = function(){ if(!user||applying) return; clearTimeout(pushTimer); pushTimer = setTimeout(pushNow, 1200); };
+  function pushNow(){ if(!user) return; db.collection('lms_data').doc(user.uid).set({ data: collect(), _updatedAt: Date.now(), _device: deviceId }).catch(e=>console.log('push err', e)); }
+  function applyRemote(d){ if(!d||!d.data) return false; applying=true; let ch=false; SYNC_KEYS.forEach(k=>{ if(d.data[k]!=null && localStorage.getItem(k)!==d.data[k]){ localStorage.setItem(k, d.data[k]); ch=true; } }); applying=false; return ch; }
+
+  auth.onAuthStateChanged(u => {
+    user = u; setBtn(); refreshModal();
+    if (unsub){ unsub(); unsub=null; }
+    if (!u) return;
+    unsub = db.collection('lms_data').doc(u.uid).onSnapshot(doc => {
+      if (!doc.exists){ pushNow(); return; }          // first device seeds the cloud
+      const d = doc.data();
+      if (d._device === deviceId) return;              // ignore this device's own writes
+      const last = Number(sessionStorage.getItem('lms_last_applied') || 0);
+      if (d._updatedAt && d._updatedAt <= last) return;
+      const changed = applyRemote(d);
+      sessionStorage.setItem('lms_last_applied', String(d._updatedAt || Date.now()));
+      if (changed){ const b=q('sync-btn'); if(b) b.textContent='↻ Updating…'; location.reload(); }
+    }, err => console.log('snapshot err', err));
+  });
+})();
+</script>
 
 <!-- PWA: register service worker for offline use + auto-updates from the hosted source -->
 <script>

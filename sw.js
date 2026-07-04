@@ -3,7 +3,7 @@
 // with a cached copy as offline fallback. This is what keeps the iPhone app and the
 // browser version in sync from a single hosted source.
 
-const CACHE = 'fellowship-lms-v1';
+const CACHE = 'fellowship-lms-v2';
 const ASSETS = [
   './',
   './Fellowship_LMS.html',
