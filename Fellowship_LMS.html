@@ -1,0 +1,2872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Fellowship LMS">
+<meta name="theme-color" content="#1a56a4">
+<title>Arthroplasty Fellowship LMS — Siriraj</title>
+<!-- PWA: installable app support -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<style>
+:root{
+  --primary:#1a56a4;--primary-light:#e8f0fb;--primary-dark:#133d7a;
+  --secondary:#0e7c5e;--secondary-light:#e6f4f0;
+  --accent:#d97706;--accent-light:#fef3c7;
+  --danger:#dc2626;--danger-light:#fee2e2;
+  --drive:#1e8e3e;--drive-light:#e6f4ea;
+  --gray-50:#f9fafb;--gray-100:#f3f4f6;--gray-200:#e5e7eb;
+  --gray-300:#d1d5db;--gray-400:#9ca3af;--gray-500:#6b7280;
+  --gray-600:#4b5563;--gray-700:#374151;--gray-800:#1f2937;
+  --radius:8px;--shadow:0 1px 3px rgba(0,0,0,.12);--shadow-md:0 4px 12px rgba(0,0,0,.12);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--gray-100);color:var(--gray-800);font-size:14px;min-height:100vh}
+.app-header{background:var(--primary);color:white;padding:14px 24px;display:flex;align-items:center;gap:14px;box-shadow:var(--shadow-md);position:sticky;top:0;z-index:100}
+.app-header h1{font-size:16px;font-weight:700;line-height:1.2}
+.app-header p{font-size:11px;opacity:.75}
+.header-right{margin-left:auto;text-align:right;font-size:12px;opacity:.8;white-space:nowrap}
+.tab-bar{background:white;border-bottom:2px solid var(--gray-200);display:flex;overflow-x:auto;position:sticky;top:57px;z-index:99}
+.tab-btn{padding:12px 18px;font-size:13px;font-weight:600;color:var(--gray-600);border:none;background:none;cursor:pointer;white-space:nowrap;border-bottom:3px solid transparent;margin-bottom:-2px;transition:color .15s,border-color .15s}
+.tab-btn:hover{color:var(--primary)}.tab-btn.active{color:var(--primary);border-bottom-color:var(--primary)}
+.tab-panel{display:none;padding:20px;max-width:1120px;margin:0 auto}.tab-panel.active{display:block}
+.card{background:white;border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin-bottom:14px}
+.card-title{font-size:15px;font-weight:700;margin-bottom:14px;color:var(--primary);display:flex;align-items:center;gap:8px}
+.card-title .icon{font-size:17px}.card-title .actions{margin-left:auto;display:flex;gap:6px}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.stat-card{background:white;border-radius:var(--radius);padding:14px;text-align:center;box-shadow:var(--shadow)}
+.stat-card .sv{font-size:26px;font-weight:800}.stat-card .sl{font-size:11px;color:var(--gray-500);margin-top:2px}
+.stat-card.blue .sv{color:var(--primary)}.stat-card.green .sv{color:var(--secondary)}.stat-card.orange .sv{color:var(--accent)}
+.prog-wrap{margin-bottom:10px}
+.prog-label{display:flex;justify-content:space-between;font-size:12px;color:var(--gray-600);margin-bottom:4px}
+.prog-bar{height:8px;background:var(--gray-200);border-radius:99px;overflow:hidden}
+.prog-fill{height:100%;border-radius:99px;transition:width .4s}
+.prog-fill.blue{background:var(--primary)}.prog-fill.green{background:var(--secondary)}.prog-fill.orange{background:var(--accent)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:var(--gray-50);font-weight:600;text-align:left;padding:8px 12px;border-bottom:2px solid var(--gray-200);color:var(--gray-500);font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+td{padding:8px 12px;border-bottom:1px solid var(--gray-100);vertical-align:middle}
+tr:last-child td{border-bottom:none}tr:hover td{background:var(--gray-50)}
+.badge{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:600}
+.badge-blue{background:var(--primary-light);color:var(--primary)}.badge-green{background:var(--secondary-light);color:var(--secondary)}
+.badge-orange{background:var(--accent-light);color:var(--accent)}.badge-red{background:var(--danger-light);color:var(--danger)}
+.badge-gray{background:var(--gray-100);color:var(--gray-600)}.badge-drive{background:var(--drive-light);color:var(--drive)}
+.btn{padding:7px 14px;border-radius:var(--radius);font-size:13px;font-weight:600;cursor:pointer;border:none;transition:opacity .15s}
+.btn:hover{opacity:.85}.btn-primary{background:var(--primary);color:white}.btn-green{background:var(--secondary);color:white}
+.btn-sm{padding:4px 10px;font-size:12px}.btn-xs{padding:2px 7px;font-size:11px;border-radius:4px}
+.btn-outline{background:white;border:1.5px solid var(--gray-200);color:var(--gray-700)}
+.btn-drive{background:var(--drive);color:white}.btn-drive:hover{opacity:.9}
+.btn-icon{background:none;border:none;cursor:pointer;padding:4px;border-radius:4px;color:var(--gray-500);font-size:14px;transition:color .15s,background .15s}
+.btn-icon:hover{background:var(--gray-100);color:var(--gray-800)}
+.form-row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px}
+.form-group{display:flex;flex-direction:column;gap:4px}
+.form-group label{font-size:11px;font-weight:700;color:var(--gray-500);text-transform:uppercase;letter-spacing:.04em}
+input,select,textarea{padding:7px 10px;border:1.5px solid var(--gray-200);border-radius:var(--radius);font-size:13px;font-family:inherit;color:var(--gray-800);transition:border-color .15s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--primary)}
+textarea{resize:vertical;min-height:70px}
+.section-sep{border:none;border-top:1px solid var(--gray-200);margin:16px 0}
+/* OBJECTIVES */
+.obj-item{border-left:4px solid var(--primary);padding:9px 12px;background:var(--gray-50);border-radius:0 var(--radius) var(--radius) 0;margin-bottom:7px;display:flex;align-items:flex-start;gap:10px}
+.obj-item input[type=checkbox]{margin-top:2px;width:15px;height:15px;accent-color:var(--primary);cursor:pointer;flex-shrink:0}
+.obj-item.done{opacity:.55}.obj-item.done .obj-text{text-decoration:line-through}
+.obj-item.psychomotor{border-left-color:var(--secondary)}.obj-item.affective{border-left-color:var(--accent)}
+.obj-actions{margin-left:auto;display:flex;gap:4px;opacity:0;transition:opacity .15s;flex-shrink:0}
+.obj-item:hover .obj-actions{opacity:1}
+.inline-edit{border:1.5px solid var(--primary);border-radius:4px;padding:3px 6px;font-size:13px;flex:1;background:white}
+/* TOPICS */
+.topic-row{border-bottom:1px solid var(--gray-100)}
+.topic-row:last-child{border-bottom:none}
+.topic-header{display:flex;align-items:center;gap:10px;padding:9px 12px;cursor:pointer}
+.topic-header:hover{background:var(--gray-50)}
+.topic-header input[type=checkbox]{width:15px;height:15px;accent-color:var(--secondary);cursor:pointer;flex-shrink:0}
+.topic-name{flex:1;font-size:13px}.topic-name.done{text-decoration:line-through;color:var(--gray-400)}
+.topic-expand-icon{color:var(--gray-400);transition:transform .2s;font-size:11px}
+.topic-expand-icon.open{transform:rotate(90deg)}
+.topic-body{display:none;padding:10px 12px 14px 37px;background:var(--gray-50);border-top:1px solid var(--gray-100)}
+.topic-body.open{display:block}
+.topic-actions{display:flex;gap:4px;opacity:0;transition:opacity .15s}
+.topic-header:hover .topic-actions{opacity:1}
+/* DRIVE */
+.drive-box{background:var(--drive-light);border:1.5px solid #a8d5b5;border-radius:var(--radius);padding:12px;display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.drive-box .drive-icon{font-size:22px;flex-shrink:0}
+.drive-box .drive-info{flex:1;min-width:0}
+.drive-box .drive-title{font-size:12px;font-weight:700;color:var(--drive);margin-bottom:2px}
+.drive-box .drive-url{font-size:11px;color:var(--gray-500);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.drive-input-row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.drive-input-row input{flex:1;font-size:12px;padding:6px 9px}
+/* STARS */
+.star-rating{display:flex;gap:3px}
+.star{font-size:20px;cursor:pointer;color:var(--gray-300);transition:color .1s;user-select:none}
+.star.active{color:#f59e0b}
+/* CASE CARDS */
+.case-req-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:16px}
+.case-req-card{background:white;border:2px solid var(--gray-200);border-radius:var(--radius);padding:12px;text-align:center;box-shadow:var(--shadow)}
+.case-req-card.met{border-color:var(--secondary);background:var(--secondary-light)}
+.case-req-card .rp{font-size:11px;font-weight:700;color:var(--gray-600);margin-bottom:4px}
+.case-req-card .rc{font-size:20px;font-weight:800}.case-req-card.met .rc{color:var(--secondary)}
+.case-req-card .rl{font-size:11px;color:var(--gray-400)}
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;align-items:flex-start;justify-content:center;overflow-y:auto;padding:20px}
+.modal-overlay.open{display:flex}
+.modal-box{background:white;border-radius:12px;width:100%;max-width:780px;box-shadow:0 20px 60px rgba(0,0,0,.3);margin:auto}
+.modal-header{padding:16px 20px;border-bottom:1px solid var(--gray-200);display:flex;align-items:center;gap:10px}
+.modal-header h3{font-size:16px;font-weight:700;flex:1}
+.modal-close{background:none;border:none;font-size:20px;cursor:pointer;color:var(--gray-400);padding:4px 8px;border-radius:4px}
+.modal-close:hover{background:var(--gray-100)}
+.modal-body{padding:20px;max-height:78vh;overflow-y:auto}
+.modal-footer{padding:14px 20px;border-top:1px solid var(--gray-200);display:flex;justify-content:flex-end;gap:10px}
+.modal-section{margin-bottom:18px}
+.modal-section-title{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--gray-500);margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--gray-100)}
+.modal-tabs{display:flex;gap:0;border-bottom:2px solid var(--gray-200);margin-bottom:16px}
+.modal-tab-btn{padding:8px 14px;font-size:13px;font-weight:600;color:var(--gray-600);border:none;background:none;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}
+.modal-tab-btn.active{color:var(--primary);border-bottom-color:var(--primary)}
+.modal-tab-panel{display:none}.modal-tab-panel.active{display:block}
+/* EPA */
+.epa-card{background:white;border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:16px;overflow:hidden}
+.epa-card-header{padding:14px 18px;background:var(--primary-light);display:flex;align-items:center;gap:12px}
+.epa-card-header h4{font-size:14px;font-weight:700;color:var(--primary);flex:1}
+.epa-level-badge{font-size:22px;font-weight:800;color:var(--primary)}
+.epa-card-body{padding:14px 18px}
+.epa-timeline{display:flex;flex-direction:column;gap:0}
+.epa-entry{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--gray-100);position:relative}
+.epa-entry:last-child{border-bottom:none}
+.epa-dot{width:12px;height:12px;border-radius:50%;background:var(--primary);flex-shrink:0;margin-top:4px}
+.epa-entry-content{flex:1}
+.epa-entry-header{display:flex;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap}
+.epa-entry-date{font-size:12px;color:var(--gray-500)}
+.epa-entry-actions{margin-left:auto;opacity:0;transition:opacity .15s}
+.epa-entry:hover .epa-entry-actions{opacity:1}
+.epa-entry-notes{font-size:12px;color:var(--gray-600);line-height:1.5}
+.epa-chart-wrap{margin:10px 0;background:var(--gray-50);border-radius:var(--radius);padding:8px}
+.empty-state{text-align:center;padding:28px;color:var(--gray-400);font-size:13px}
+.empty-state .ei{font-size:28px;margin-bottom:6px}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:99px;font-size:11px;font-weight:600;background:var(--gray-100);color:var(--gray-600);cursor:pointer;border:1.5px solid transparent;transition:all .15s}
+.chip.active{background:var(--primary-light);color:var(--primary);border-color:var(--primary)}
+.chip:hover{border-color:var(--primary)}
+/* Drive shortcut grid */
+.drive-shortcuts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:16px}
+.drive-shortcut{background:white;border:1.5px solid var(--gray-200);border-radius:var(--radius);padding:14px;display:flex;align-items:center;gap:12px;cursor:pointer;text-decoration:none;color:inherit;transition:border-color .15s,box-shadow .15s}
+.drive-shortcut:hover{border-color:var(--drive);box-shadow:var(--shadow-md)}
+.drive-shortcut .ds-icon{font-size:24px;flex-shrink:0}
+.drive-shortcut .ds-label{font-size:13px;font-weight:600;color:var(--gray-700)}
+.drive-shortcut .ds-sub{font-size:11px;color:var(--gray-400);margin-top:1px}
+/* suggested folder name */
+.folder-name-hint{font-size:11px;color:var(--gray-500);background:var(--gray-50);border-radius:4px;padding:5px 9px;font-family:monospace;word-break:break-all;margin-top:6px}
+/* ── BOTTOM NAV (mobile only, shown via media query) ── */
+.bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-top:1px solid var(--gray-200);z-index:200;padding-bottom:env(safe-area-inset-bottom,0px)}
+.bnav-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:7px 2px 5px;background:none;border:none;font-size:9px;font-weight:600;color:var(--gray-400);gap:1px;cursor:pointer;-webkit-tap-highlight-color:transparent;min-height:50px;letter-spacing:.01em}
+.bnav-btn .bnav-icon{font-size:22px;line-height:1}
+.bnav-btn.active{color:var(--primary)}
+.bnav-btn.active .bnav-icon{transform:scale(1.08)}
+/* ── MOBILE / iOS ── */
+@media(max-width:768px){
+  /* Prevent iOS input zoom (font must be ≥16px) */
+  input,select,textarea{font-size:16px!important}
+  .inline-edit{font-size:15px!important}
+  /* Header — compact */
+  .app-header{padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top,0px));gap:10px}
+  .app-header h1{font-size:13px}
+  .app-header p,.header-right{display:none}
+  /* Hide top tab bar; use bottom nav */
+  .tab-bar{display:none}
+  .bottom-nav{display:flex}
+  /* Content — leave room for bottom nav + safe area */
+  .tab-panel{padding:12px 12px calc(70px + env(safe-area-inset-bottom,0px));max-width:100%}
+  /* Modal — bottom sheet */
+  .modal-overlay{padding:0!important;align-items:flex-end;background:rgba(0,0,0,.45)}
+  .modal-box{border-radius:22px 22px 0 0!important;max-width:100%!important;margin:0!important;max-height:93vh}
+  .modal-body{max-height:calc(93vh - 130px);padding:14px 16px}
+  .modal-footer{padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px))}
+  .modal-header{padding:14px 16px}
+  /* Modal drag handle */
+  .modal-box::before{content:'';display:block;width:40px;height:4px;background:var(--gray-300);border-radius:2px;margin:10px auto 2px}
+  /* Modal tabs — fill width */
+  .modal-tab-btn{flex:1;text-align:center;padding:10px 4px;font-size:12px}
+  /* Touch targets */
+  .btn{min-height:42px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center}
+  .btn-sm{min-height:34px;padding:0 10px}
+  .btn-xs{min-height:28px;padding:0 8px}
+  .btn-icon{min-width:38px;min-height:38px;display:inline-flex;align-items:center;justify-content:center;font-size:17px}
+  /* Always show edit/delete actions on touch (no hover) */
+  .obj-actions,.topic-actions,.epa-entry-actions{opacity:1!important}
+  /* Stars — bigger touch */
+  .star{font-size:30px;padding:4px}
+  /* Forms — full-width stack */
+  .form-row{flex-direction:column;gap:8px}
+  .form-group{width:100%}
+  .form-group input,.form-group select{width:100%}
+  /* Dashboard progress grid — single column */
+  .dash-prog-grid{grid-template-columns:1fr!important}
+  /* Case req grid — 2 col */
+  .case-req-grid{grid-template-columns:repeat(2,1fr);gap:8px}
+  .case-req-card{padding:10px 8px}
+  .case-req-card .rc{font-size:18px}
+  /* Tables — horizontal scroll */
+  .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -12px;padding:0 12px}
+  table{font-size:12px;min-width:580px}
+  th,td{padding:6px 8px;white-space:nowrap}
+  /* Topics body — less indent */
+  .topic-body{padding-left:14px}
+  /* Chip filter row — horizontal scroll */
+  .chip-row{flex-wrap:nowrap!important;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}
+  .chip-row::-webkit-scrollbar{display:none}
+  /* Drive shortcuts — 2 cols */
+  .drive-shortcuts{grid-template-columns:repeat(2,1fr);gap:8px}
+  .drive-shortcut{padding:10px}
+  .drive-shortcut .ds-sub{display:none}
+  /* Drive input row — stack */
+  .drive-input-row{flex-direction:column;align-items:stretch}
+  /* EPA chart — full width */
+  .epa-chart-wrap svg{max-width:100%!important}
+  /* EPA card header — stack on narrow */
+  .epa-card-header{flex-direction:column;align-items:flex-start;gap:8px}
+  /* Card padding */
+  .card{padding:14px}
+  /* stat grid min smaller */
+  .stat-grid{grid-template-columns:repeat(2,1fr)}
+  .stat-card .sv{font-size:22px}
+  /* Folder name hint */
+  .folder-name-hint{font-size:10px}
+}
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <div style="font-size:22px">🦴</div>
+  <div>
+    <h1>Adult Orthopaedic Reconstructive Surgery Fellowship</h1>
+    <p>Learning Management System — Siriraj Hospital, Mahidol University</p>
+  </div>
+  <div class="header-right">
+    <div id="todayDate"></div>
+    <div>1-Year Program</div>
+    <button onclick="openSettingsModal()" title="AI Settings" style="background:none;border:1.5px solid rgba(255,255,255,.5);border-radius:8px;color:white;padding:5px 9px;cursor:pointer;font-size:13px;margin-left:6px">⚙️ AI</button>
+  </div>
+</div>
+
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="showTab('dashboard',this)">📊 Dashboard</button>
+  <button class="tab-btn" onclick="showTab('objectives',this)">🎯 Objectives</button>
+  <button class="tab-btn" onclick="showTab('topics',this)">📚 Topics</button>
+  <button class="tab-btn" onclick="showTab('caselog',this)">🏥 Case Log</button>
+  <button class="tab-btn" onclick="showTab('epa',this)">⭐ EPA</button>
+  <button class="tab-btn" onclick="showTab('conference',this)">🩺 Conference</button>
+  <button class="tab-btn" onclick="showTab('wardround',this)">🛏 Ward Round</button>
+  <button class="tab-btn" onclick="showTab('research',this)">🔬 Research</button>
+</div>
+
+<!-- iOS Bottom Navigation — scrollable -->
+<nav class="bottom-nav" id="bottom-nav" style="overflow-x:auto;-webkit-overflow-scrolling:touch">
+  <button class="bnav-btn active" onclick="showTab('dashboard',this)"><span class="bnav-icon">📊</span>Home</button>
+  <button class="bnav-btn" onclick="showTab('caselog',this)"><span class="bnav-icon">🏥</span>Cases</button>
+  <button class="bnav-btn" onclick="showTab('conference',this)"><span class="bnav-icon">🩺</span>Conf.</button>
+  <button class="bnav-btn" onclick="showTab('wardround',this)"><span class="bnav-icon">🛏</span>Ward</button>
+  <button class="bnav-btn" onclick="showTab('topics',this)"><span class="bnav-icon">📚</span>Topics</button>
+  <button class="bnav-btn" onclick="showTab('epa',this)"><span class="bnav-icon">⭐</span>EPA</button>
+  <button class="bnav-btn" onclick="showTab('objectives',this)"><span class="bnav-icon">🎯</span>Goals</button>
+  <button class="bnav-btn" onclick="showTab('research',this)"><span class="bnav-icon">🔬</span>Research</button>
+</nav>
+
+<!-- ═══ DASHBOARD ═══ -->
+<div id="tab-dashboard" class="tab-panel active">
+  <div class="stat-grid" id="dash-stats"></div>
+  <!-- Google Drive Shortcuts -->
+  <div class="card">
+    <div class="card-title"><span class="icon">📁</span>Google Drive — Fellowship LMS Folders
+      <div class="actions"><a href="https://drive.google.com/drive/folders/16GihYDOUTXuVR-Vz4a2Vh0XZzvs8S7MJ" target="_blank" class="btn btn-sm btn-drive">Open Root Folder</a></div>
+    </div>
+    <div class="drive-shortcuts">
+      <a class="drive-shortcut" href="https://drive.google.com/drive/folders/1Az8yYpsYyVxldZ-dskFPzrasz8RkTn_c" target="_blank">
+        <span class="ds-icon">🏥</span><div><div class="ds-label">Cases</div><div class="ds-sub">Radiographs &amp; intraop images</div></div>
+      </a>
+      <a class="drive-shortcut" href="https://drive.google.com/drive/folders/1UeXvSYez4jDZEPl32Ul2KupttfG_BGzg" target="_blank">
+        <span class="ds-icon">📚</span><div><div class="ds-label">Topic Study Materials</div><div class="ds-sub">Articles, slides, notes</div></div>
+      </a>
+      <a class="drive-shortcut" href="https://drive.google.com/drive/folders/1UwRwmzmdLaSF0INNO13TPNc_KCTcLjIr" target="_blank">
+        <span class="ds-icon">📖</span><div><div class="ds-label">Reading List &amp; References</div><div class="ds-sub">PDFs, journals, guidelines</div></div>
+      </a>
+      <a class="drive-shortcut" href="https://drive.google.com/drive/folders/16GihYDOUTXuVR-Vz4a2Vh0XZzvs8S7MJ" target="_blank">
+        <span class="ds-icon">🔬</span><div><div class="ds-label">Research</div><div class="ds-sub">Data, manuscripts, presentations</div></div>
+      </a>
+    </div>
+    <div style="font-size:11px;color:var(--gray-400)">💡 Upload images directly to the <strong>Cases</strong> folder, organized in subfolders per case. Paste the subfolder link into each case record.</div>
+  </div>
+  <div class="dash-prog-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+    <div class="card"><div class="card-title"><span class="icon">🏥</span>Surgical Case Progress</div><div id="dash-case-progress"></div></div>
+    <div class="card"><div class="card-title"><span class="icon">📚</span>Topic Study Progress</div><div id="dash-topic-progress"></div></div>
+  </div>
+  <div class="card">
+    <div class="card-title"><span class="icon">📅</span>Training Schedule Overview</div>
+    <table>
+      <thead><tr><th>Period</th><th>Supervisors</th><th>Key Focus</th></tr></thead>
+      <tbody>
+        <tr><td><span class="badge badge-blue">Month 1-2, 7-8</span></td><td>Prof. Keerati Charoencholvanich, Assoc. Prof. Rapeepat Narkbunnam</td><td>TKA, THA primary cases, OPD</td></tr>
+        <tr><td><span class="badge badge-orange">Month 3-4, 9-10</span></td><td>Prof. Watanachai Rojviroj, Assoc. Prof. Patchareepol Udomkiat</td><td>Complex reconstructions, osteotomy</td></tr>
+        <tr><td><span class="badge badge-green">Month 5-6, 11-12</span></td><td>Prof. Areesak Chotivichit, Prof. Arthit Unnanuntana, Assoc. Prof. Jaturong Pornrattanamaneewong</td><td>Revision arthroplasty, geriatric hip, research</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ═══ OBJECTIVES ═══ -->
+<div id="tab-objectives" class="tab-panel">
+  <div class="card">
+    <div class="card-title"><span class="icon">🔵</span>Cognitive Domain
+      <div class="actions"><button class="btn btn-sm btn-outline" onclick="addObjective('cognitive')">+ Add</button></div>
+    </div>
+    <div id="obj-cognitive"></div>
+  </div>
+  <div class="card">
+    <div class="card-title"><span class="icon">🟢</span>Psychomotor Domain (Surgical Skills)
+      <div class="actions"><button class="btn btn-sm btn-outline" onclick="addObjective('psychomotor')">+ Add</button></div>
+    </div>
+    <div id="obj-psychomotor"></div>
+  </div>
+  <div class="card">
+    <div class="card-title"><span class="icon">🟡</span>Affective Domain &amp; Professional Development
+      <div class="actions"><button class="btn btn-sm btn-outline" onclick="addObjective('affective')">+ Add</button></div>
+    </div>
+    <div id="obj-affective"></div>
+  </div>
+  <div class="card"><div class="card-title"><span class="icon">📊</span>Domain Completion</div><div id="obj-progress"></div></div>
+</div>
+
+<!-- ═══ TOPICS ═══ -->
+<div id="tab-topics" class="tab-panel">
+  <div class="card" style="background:var(--drive-light);border:1.5px solid #a8d5b5;padding:12px 16px">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <span style="font-size:18px">📁</span>
+      <span style="font-size:13px;color:var(--drive);font-weight:600">Topic Study Materials folder:</span>
+      <a href="https://drive.google.com/drive/folders/1UeXvSYez4jDZEPl32Ul2KupttfG_BGzg" target="_blank" class="btn btn-sm btn-drive">Open in Drive ↗</a>
+      <span style="font-size:11px;color:var(--gray-500)">Create a subfolder per topic, then paste its link below when you expand each topic.</span>
+    </div>
+  </div>
+  <div class="chip-row" style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;align-items:center">
+    <span style="font-size:12px;font-weight:700;color:var(--gray-500)">FILTER:</span>
+    <span class="chip active" onclick="filterTopics('all',this)">All</span>
+    <span class="chip" onclick="filterTopics('basic',this)">Basic Science</span>
+    <span class="chip" onclick="filterTopics('knee',this)">Knee</span>
+    <span class="chip" onclick="filterTopics('hip',this)">Hip</span>
+    <span class="chip" onclick="filterTopics('complications',this)">Complications</span>
+    <span class="chip" onclick="filterTopics('research',this)">Research</span>
+    <span class="chip" onclick="filterTopics('done',this)">✅ Done</span>
+    <span class="chip" onclick="filterTopics('pending',this)">⏳ Pending</span>
+    <button class="btn btn-sm btn-outline" style="margin-left:auto" onclick="addTopicPrompt()">+ Add Topic</button>
+  </div>
+  <div class="card" style="padding:0"><div id="topics-list"></div></div>
+</div>
+
+<!-- ═══ CASE LOG ═══ -->
+<div id="tab-caselog" class="tab-panel">
+  <div class="card" style="background:var(--drive-light);border:1.5px solid #a8d5b5;padding:12px 16px">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <span style="font-size:18px">📁</span>
+      <span style="font-size:13px;color:var(--drive);font-weight:600">Cases folder in Google Drive:</span>
+      <a href="https://drive.google.com/drive/folders/1Az8yYpsYyVxldZ-dskFPzrasz8RkTn_c" target="_blank" class="btn btn-sm btn-drive">Open Cases Folder ↗</a>
+      <span style="font-size:11px;color:var(--gray-500)">Create a subfolder per case (e.g. <code>HN12345 – TKA – 30Jun2026</code>), upload images there, then paste the link into the case record.</span>
+    </div>
+  </div>
+  <div class="case-req-grid" id="case-requirements"></div>
+  <div class="card">
+    <div class="card-title"><span class="icon">📋</span>Case Log <span id="case-count-badge" class="badge badge-blue" style="margin-left:6px"></span>
+      <div class="actions"><button class="btn btn-green" onclick="openCaseModal()">+ Log Case</button></div>
+    </div>
+    <div class="table-wrap">
+      <table id="case-table" style="display:none">
+        <thead><tr><th>#</th><th>Date</th><th>HN</th><th>Patient</th><th>Procedure</th><th>Attending</th><th>Role</th><th>⭐</th><th>Drive</th><th></th></tr></thead>
+        <tbody id="case-tbody"></tbody>
+      </table>
+    </div>
+    <div id="case-empty" class="empty-state"><div class="ei">🏥</div>No cases logged yet. Click "+ Log Case" to begin.</div>
+  </div>
+</div>
+
+<!-- ═══ CONFERENCE ROUND ═══ -->
+<div id="tab-conference" class="tab-panel">
+  <div class="card" style="background:var(--primary-light);border:1.5px solid var(--primary);padding:12px 16px">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <span style="font-size:18px">🩺</span>
+      <span style="font-size:13px;color:var(--primary);font-weight:600">Weekly Arthroplasty Joint Round — Thursdays</span>
+      <a href="https://drive.google.com/drive/folders/16GihYDOUTXuVR-Vz4a2Vh0XZzvs8S7MJ" target="_blank" class="btn btn-sm btn-drive" style="margin-left:auto">Drive ↗</a>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title"><span class="icon">📋</span>Conference Log
+      <span id="conf-count-badge" class="badge badge-blue" style="margin-left:6px"></span>
+      <div class="actions"><button class="btn btn-green" onclick="openConfModal()">+ Add Session</button></div>
+    </div>
+    <div id="conf-list"><div class="empty-state"><div class="ei">🩺</div>No sessions logged yet.</div></div>
+  </div>
+</div>
+
+<!-- ═══ WARD ROUND ═══ -->
+<div id="tab-wardround" class="tab-panel">
+  <div class="card" style="padding:12px 16px;background:var(--secondary-light);border:1.5px solid var(--secondary)">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <span style="font-size:18px">🛏</span>
+      <span style="font-size:13px;color:var(--secondary);font-weight:600">IPD Ward Round Log</span>
+      <span style="font-size:11px;color:var(--gray-500)">Auto-populated from Case Log. Add daily entries for each post-op patient.</span>
+    </div>
+  </div>
+  <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center">
+    <span class="chip active" onclick="filterWard('active',this)">🏥 Active</span>
+    <span class="chip" onclick="filterWard('all',this)">All</span>
+    <span class="chip" onclick="filterWard('discharged',this)">✅ Discharged</span>
+    <select id="ward-sort-select" onchange="renderWard()" style="font-size:12px;padding:5px 8px;border:1px solid var(--gray-200);border-radius:var(--radius);background:white;margin-left:4px">
+      <option value="pod-asc">Sort: POD ↑</option>
+      <option value="pod-desc">Sort: POD ↓</option>
+      <option value="name">Sort: Name A–Z</option>
+      <option value="date-desc">Sort: Surgery date ↓</option>
+      <option value="surgeon">Sort: Surgeon</option>
+    </select>
+    <button class="btn btn-sm btn-outline" style="margin-left:auto" onclick="syncWardFromCases()">🔄 Sync from Cases</button>
+  </div>
+  <div id="ward-list"><div class="empty-state"><div class="ei">🛏</div>No ward patients. Log a surgical case first, then sync.</div></div>
+</div>
+
+<!-- ═══ EPA ═══ -->
+<div id="tab-epa" class="tab-panel">
+  <div class="card" style="background:var(--primary-light);border:1.5px solid var(--primary)">
+    <div style="font-size:13px;color:var(--primary);font-weight:600">Assessment Requirement: Achieve <strong>Level 4 (Unsupervised)</strong> by end of year. Assessed ≥2× per year by at least 2 faculty observers.</div>
+  </div>
+  <div id="epa-section"></div>
+</div>
+
+<!-- ═══ RESEARCH ═══ -->
+<div id="tab-research" class="tab-panel">
+  <div class="card">
+    <div class="card-title"><span class="icon">🔬</span>Research Requirements</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px">
+      <div style="background:var(--primary-light);border-radius:var(--radius);padding:12px"><div style="font-weight:700;color:var(--primary);margin-bottom:4px">Minimum</div><div style="font-size:12px;color:var(--gray-600)">At least <strong>1</strong> clinical or basic science research project</div></div>
+      <div style="background:var(--secondary-light);border-radius:var(--radius);padding:12px"><div style="font-weight:700;color:var(--secondary);margin-bottom:4px">Presentation</div><div style="font-size:12px;color:var(--gray-600)">Present at RCOST or national/international conference</div></div>
+      <div style="background:var(--accent-light);border-radius:var(--radius);padding:12px"><div style="font-weight:700;color:var(--accent);margin-bottom:4px">Critical Appraisal</div><div style="font-size:12px;color:var(--gray-600)">Journal club, evidence-based application to practice</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title"><span class="icon">📅</span>Research Milestones</div>
+    <table><thead><tr><th>Period</th><th>Activity</th><th>Sessions/Year</th></tr></thead>
+    <tbody>
+      <tr><td><span class="badge badge-blue">Month 1–3</span></td><td>Topic selection, literature review, protocol development</td><td>2</td></tr>
+      <tr><td><span class="badge badge-orange">Month 4–10</span></td><td>Data collection, analysis, writing</td><td>1</td></tr>
+      <tr><td><span class="badge badge-green">Month 11–12</span></td><td>Final analysis, abstract submission, presentation</td><td>2</td></tr>
+    </tbody></table>
+  </div>
+  <div class="card">
+    <div class="card-title"><span class="icon">📖</span>Academic Activities</div>
+    <table><thead><tr><th>Activity</th><th>Frequency</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td>Topic Review</td><td>1×/year</td><td>In-depth subject review presentation</td></tr>
+      <tr><td>Journal Club</td><td>2×/year</td><td>Critical appraisal of current literature</td></tr>
+      <tr><td>Case Discussion</td><td>4×/year</td><td>Complex case management</td></tr>
+      <tr><td>QI Conference</td><td>1×/year</td><td>Morbidity &amp; mortality / quality improvement</td></tr>
+      <tr><td>Interdepartmental Conference</td><td>1×/year</td><td>Cross-specialty collaboration</td></tr>
+      <tr><td>Arthroplasty Club</td><td>Weekly (Thu)</td><td>National-level subspecialty activity — RCOST</td></tr>
+    </tbody></table>
+  </div>
+  <div class="card">
+    <div class="card-title"><span class="icon">✏️</span>My Research Project</div>
+    <div class="form-row">
+      <div class="form-group" style="flex:1;min-width:200px"><label>Title</label><input id="res-title" placeholder="Research project title…"></div>
+      <div class="form-group"><label>Type</label><select id="res-type"><option>Clinical Research</option><option>Basic Science</option><option>Systematic Review</option><option>Case Series</option></select></div>
+      <div class="form-group"><label>Status</label><select id="res-status"><option>Protocol Development</option><option>IRB Submission</option><option>IRB Approved</option><option>Data Collection</option><option>Data Analysis</option><option>Writing</option><option>Abstract Submitted</option><option>Presented</option><option>Published</option></select></div>
+      <div class="form-group"><label>&nbsp;</label><button class="btn btn-primary" onclick="saveResearch()">Save</button></div>
+    </div>
+    <div id="res-display" style="display:none;background:var(--gray-50);border-radius:var(--radius);padding:12px;margin-top:4px"></div>
+  </div>
+</div>
+
+<!-- ═══ CASE MODAL ═══ -->
+<div id="case-modal" class="modal-overlay">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 id="case-modal-title">Log New Case</h3>
+      <button class="modal-close" onclick="closeCaseModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-tabs">
+        <button class="modal-tab-btn active" onclick="showModalTab('mt-patient',this)">👤 Patient</button>
+        <button class="modal-tab-btn" onclick="showModalTab('mt-clinical',this)">🩺 Clinical</button>
+        <button class="modal-tab-btn" onclick="showModalTab('mt-implants',this)">🔩 Implants &amp; Images</button>
+      </div>
+      <!-- PATIENT TAB -->
+      <div id="mt-patient" class="modal-tab-panel active">
+        <!-- AI Scan Banner -->
+        <div style="background:linear-gradient(135deg,#f5f3ff,#ede9fe);border:1.5px solid #c4b5fd;border-radius:var(--radius);padding:10px 12px;margin-bottom:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <span style="font-size:20px">🤖</span>
+          <div style="flex:1">
+            <div style="font-size:12px;font-weight:700;color:#5b21b6">Auto-fill from photo</div>
+            <div style="font-size:11px;color:#7c3aed">Scan a patient ID card, referral letter, or registration form to automatically fill in patient &amp; clinical data</div>
+          </div>
+          <button class="scan-btn" onclick="document.getElementById('scan-patient-input').click()">📷 Scan patient info</button>
+        </div>
+        <div id="patient-scan-status" class="scan-status"></div>
+        <div id="patient-scan-preview" class="scan-preview"></div>
+        <div class="modal-section">
+          <div class="modal-section-title">Patient Information</div>
+          <div class="form-row">
+            <div class="form-group"><label>Date</label><input type="date" id="c-date"></div>
+            <div class="form-group"><label>HN</label><input id="c-hn" placeholder="Hospital Number" style="width:130px"></div>
+            <div class="form-group" style="flex:1"><label>Patient Name</label><input id="c-name" placeholder="Full name"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Age</label><input id="c-age" type="number" min="0" max="120" style="width:80px" placeholder="yrs"></div>
+            <div class="form-group"><label>Sex</label><select id="c-sex" style="width:90px"><option value="">—</option><option>Male</option><option>Female</option></select></div>
+            <div class="form-group" style="flex:1"><label>Attending Surgeon</label><input id="c-attending" placeholder="Attending name"></div>
+          </div>
+        </div>
+        <div class="modal-section">
+          <div class="modal-section-title">Clinical Background</div>
+          <div class="form-group" style="margin-bottom:10px"><label>Underlying Diseases / Comorbidities</label><input id="c-comorbid" placeholder="e.g. DM, HT, CKD, CAD, obesity…"></div>
+          <div class="form-row">
+            <div class="form-group" style="flex:1"><label>Diagnosis</label><input id="c-diagnosis" placeholder="e.g. Primary knee OA, AVN femoral head, femoral neck fracture…"></div>
+            <div class="form-group" style="flex:1"><label>Classification</label><input id="c-classification" placeholder="e.g. K-L grade IV, Garden III, AORI type II…"></div>
+          </div>
+          <div class="form-group"><label>Primary Problem / Chief Complaint</label><input id="c-problem" placeholder="e.g. Bilateral knee pain, right hip pain with inability to bear weight…"></div>
+        </div>
+        <div class="modal-section">
+          <div class="modal-section-title">Procedure</div>
+          <div class="form-row">
+            <div class="form-group"><label>Procedure</label>
+              <select id="c-proc" onchange="toggleOtherProc(this)">
+                <option value="">Select…</option>
+                <option value="TKA">Total Knee Arthroplasty (TKA)</option>
+                <option value="THA">Total Hip Arthroplasty (THA)</option>
+                <option value="Hemi">Hemiarthroplasty</option>
+                <option value="UKA">Unicompartmental KA (UKA)</option>
+                <option value="Osteotomy">Corrective Osteotomy</option>
+                <option value="RevisionKnee">Revision Knee Arthroplasty</option>
+                <option value="RevisionHip">Revision Hip Arthroplasty</option>
+                <option value="Other">Other (type below)</option>
+              </select>
+              <div id="c-proc-other-wrap" style="display:none;margin-top:6px">
+                <input id="c-proc-other" list="proc-datalist" placeholder="Type procedure name…" oninput="updateFolderSuggestion()" style="width:100%">
+                <datalist id="proc-datalist"></datalist>
+              </div>
+            </div>
+            <div class="form-group"><label>Side</label><select id="c-side" style="width:80px"><option>R</option><option>L</option><option>Bilateral</option><option>N/A</option></select></div>
+            <div class="form-group"><label>Role</label><select id="c-role" style="width:120px"><option value="Surgeon">Primary Surgeon</option><option value="Assistant">Assistant</option><option value="Observer">Observer</option></select></div>
+          </div>
+          <div class="form-group"><label>Difficulty</label>
+            <div class="star-rating" id="c-difficulty-stars" style="margin-top:4px"></div>
+            <input type="hidden" id="c-difficulty" value="0">
+            <div style="font-size:11px;color:var(--gray-400);margin-top:3px">★ Routine &nbsp;★★ Moderate &nbsp;★★★ Complex</div>
+          </div>
+        </div>
+        <!-- Interesting Case Toggle -->
+        <div class="modal-section" style="background:linear-gradient(135deg,#fffbeb,#fef3c7);border:1.5px solid #fbbf24;border-radius:var(--radius)">
+          <label style="display:flex;align-items:center;gap:10px;cursor:pointer">
+            <input type="checkbox" id="c-interesting" style="width:20px;height:20px;accent-color:#f59e0b;cursor:pointer">
+            <span style="font-size:15px">💡📖</span>
+            <div>
+              <div style="font-weight:700;color:#92400e;font-size:13px">Mark as Interesting Case</div>
+              <div style="font-size:11px;color:#b45309">Flag this case for presentation, teaching, or conference discussion</div>
+            </div>
+          </label>
+        </div>
+      </div>
+      <!-- CLINICAL TAB -->
+      <div id="mt-clinical" class="modal-tab-panel">
+        <!-- Pre-op Films -->
+        <div class="modal-section">
+          <div class="modal-section-title">📷 Pre-op Films &amp; Imaging</div>
+          <div style="display:flex;gap:6px;align-items:center">
+            <input id="c-xray-link" placeholder="Google Drive — pre-op imaging folder link…" style="flex:1" oninput="syncDriveBtn('c-xray-open','c-xray-link')">
+            <a id="c-xray-open" href="#" target="_blank" class="btn btn-xs btn-drive" style="display:none">Open ↗</a>
+          </div>
+        </div>
+        <!-- ROM -->
+        <div class="modal-section">
+          <div class="modal-section-title">Range of Motion (degrees)</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div>
+              <div style="font-size:11px;font-weight:700;color:var(--primary);margin-bottom:6px">PRE-OPERATIVE</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+                <div class="form-group"><label>Flexion°</label><input id="c-rom-pre-flex" type="number" min="0" max="180" placeholder="e.g.100"></div>
+                <div class="form-group"><label>Ext Deficit°</label><input id="c-rom-pre-ext" type="number" min="0" max="90" placeholder="0=none"></div>
+                <div class="form-group"><label>Abduction°</label><input id="c-rom-pre-abd" type="number" min="0" max="90" placeholder="hip"></div>
+                <div class="form-group"><label>IR / ER°</label><input id="c-rom-pre-rot" placeholder="e.g.20/30"></div>
+              </div>
+            </div>
+            <div>
+              <div style="font-size:11px;font-weight:700;color:var(--secondary);margin-bottom:6px">POST-OPERATIVE</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+                <div class="form-group"><label>Flexion°</label><input id="c-rom-post-flex" type="number" min="0" max="180" placeholder="e.g.120"></div>
+                <div class="form-group"><label>Ext Deficit°</label><input id="c-rom-post-ext" type="number" min="0" max="90" placeholder="0=none"></div>
+                <div class="form-group"><label>Abduction°</label><input id="c-rom-post-abd" type="number" min="0" max="90" placeholder="hip"></div>
+                <div class="form-group"><label>IR / ER°</label><input id="c-rom-post-rot" placeholder="e.g.30/40"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Laxity & Clinical Findings -->
+        <div class="modal-section">
+          <div class="modal-section-title">Laxity &amp; Important Clinical Findings</div>
+          <div class="form-row" style="margin-bottom:8px">
+            <div class="form-group" style="flex:1"><label>Alignment / Deformity</label><input id="c-deformity" placeholder="e.g. 12° varus, 10° flexion contracture, leg length discrepancy"></div>
+            <div class="form-group" style="flex:1"><label>Ligament Laxity</label><input id="c-laxity" placeholder="e.g. MCL lax in extension, PCL deficient, balanced"></div>
+          </div>
+          <div class="form-group"><label>Other Important Clinical Findings</label><textarea id="c-findings" rows="2" placeholder="Neurovascular status, skin/wound condition, muscle strength, patellar tracking, Trendelenburg test, crepitus…"></textarea></div>
+        </div>
+        <!-- Previous Surgery (moved here below clinical findings) -->
+        <div class="modal-section">
+          <div class="modal-section-title">Previous Surgery &amp; Prior Implant</div>
+          <div class="form-group" style="margin-bottom:8px"><label>Previous Surgeries</label><input id="c-prev-surg" placeholder="e.g. HTO right knee 2018, ORIF distal femur 2015, THA left 2020…"></div>
+          <div style="background:var(--danger-light);border-radius:var(--radius);padding:10px;margin-top:4px">
+            <div style="font-size:11px;font-weight:700;color:var(--danger);margin-bottom:8px;text-transform:uppercase;letter-spacing:.04em">⚠️ Previous Implant (for Revision Cases)</div>
+            <div class="form-row">
+              <div class="form-group" style="flex:1"><label>Previous Manufacturer</label><input id="c-prev-mfr" placeholder="e.g. Stryker, Zimmer Biomet…"></div>
+              <div class="form-group" style="flex:1"><label>Previous System / Model</label><input id="c-prev-model" placeholder="e.g. Triathlon CR, NexGen LCCK…"></div>
+            </div>
+            <div class="form-group"><label>Reason for Revision / Failure Mode</label><input id="c-prev-reason" placeholder="e.g. Aseptic loosening tibial component, PJI stage 2, instability, stiffness…"></div>
+          </div>
+        </div>
+        <!-- Operative Note -->
+        <div class="modal-section">
+          <div class="modal-section-title" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <span>📋 Operative Note</span>
+            <button class="scan-btn" style="margin-left:auto;font-size:10px" onclick="document.getElementById('scan-opnote-input').click()">📷 Scan op note</button>
+          </div>
+          <div id="opnote-scan-status" class="scan-status"></div>
+          <div id="opnote-scan-preview" class="scan-preview"></div>
+          <div class="form-row">
+            <div class="form-group" style="flex:2"><label>Operation Name</label><input id="c-opname" placeholder="e.g. Total Knee Arthroplasty, Right — Medial Parapatellar Approach"></div>
+            <div class="form-group" style="flex:1"><label>Approach</label><input id="c-approach" placeholder="e.g. Medial parapatellar, DAA, Posterior"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Patient Position</label><select id="c-position"><option value="">—</option><option>Supine</option><option>Lateral decubitus (R)</option><option>Lateral decubitus (L)</option><option>Prone</option><option>Beach chair</option></select></div>
+            <div class="form-group"><label>Anesthesia</label><select id="c-anesthesia"><option value="">—</option><option>Spinal</option><option>Spinal + Sedation</option><option>General</option><option>Regional (nerve block)</option><option>Combined spinal-epidural</option></select></div>
+            <div class="form-group"><label>Tourniquet</label><select id="c-tourniquet"><option value="">—</option><option>Yes — full procedure</option><option>Yes — cementing only</option><option>No</option></select></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Op Time (min)</label><input id="c-optime" type="number" min="0" placeholder="e.g. 90"></div>
+            <div class="form-group"><label>EBL (mL)</label><input id="c-ebl" type="number" min="0" placeholder="e.g. 200"></div>
+            <div class="form-group"><label>TXA Used</label><select id="c-txa"><option value="">—</option><option>IV TXA</option><option>Topical TXA</option><option>Both IV + Topical</option><option>No</option></select></div>
+          </div>
+          <div class="form-group"><label>Additional Operative Details / Technique Notes</label><textarea id="c-preop" rows="2" placeholder="Templating, tibial slope, trial reduction notes, patellar tracking, cement technique, additional procedures…"></textarea></div>
+        </div>
+        <!-- Intraoperative Findings + Images (combined) -->
+        <div class="modal-section">
+          <div class="modal-section-title">🔬 Intraoperative Findings &amp; Images</div>
+          <textarea id="c-intraop" rows="3" placeholder="Intraoperative findings: bone quality, deformity correctability, synovitis, cartilage loss, ligament assessment, unexpected findings, complications…"></textarea>
+          <div style="margin-top:8px;display:flex;gap:6px;align-items:center">
+            <span style="font-size:12px;color:var(--gray-500);flex-shrink:0">📁 Intraop Images:</span>
+            <input id="c-intraop-link" placeholder="Drive folder link for intraop photos…" style="flex:1;font-size:12px" oninput="syncDriveBtn('c-intraop-open','c-intraop-link')">
+            <a id="c-intraop-open" href="#" target="_blank" class="btn btn-xs btn-drive" style="display:none">Open ↗</a>
+          </div>
+        </div>
+        <!-- Post-op Films (below intraop) -->
+        <div class="modal-section">
+          <div class="modal-section-title">📸 Post-op Films</div>
+          <div style="display:flex;gap:6px;align-items:center">
+            <input id="c-postop-link" placeholder="Google Drive — post-op X-ray folder link…" style="flex:1" oninput="syncDriveBtn('c-postop-open','c-postop-link')">
+            <a id="c-postop-open" href="#" target="_blank" class="btn btn-xs btn-drive" style="display:none">Open ↗</a>
+          </div>
+        </div>
+        <!-- Notes & Learning Points -->
+        <div class="modal-section">
+          <div class="modal-section-title">💡 Key Learning Points &amp; Notes</div>
+          <textarea id="c-notes" rows="3" placeholder="Key teaching points, decision-making rationale, technical tips, follow-up plan…"></textarea>
+        </div>
+        <!-- Case Summary Export -->
+        <div class="modal-section" style="background:linear-gradient(135deg,#f0f9ff,#e0f2fe);border:1.5px solid #38bdf8;border-radius:var(--radius)">
+          <div class="modal-section-title" style="color:#0369a1">🤖 AI Case Summary Export</div>
+          <div style="font-size:12px;color:#0c4a6e;margin-bottom:10px">Generate a structured case summary text you can paste into ChatGPT, Claude, or any AI to create an interesting case presentation with key learning objectives.</div>
+          <button class="btn btn-sm" style="background:#0284c7;color:white" onclick="generateCaseSummary()">📋 Generate &amp; Copy Summary</button>
+          <div id="case-summary-output" style="display:none;margin-top:10px">
+            <textarea id="case-summary-text" rows="8" style="width:100%;font-size:11px;font-family:monospace;background:#f8fafc;border:1px solid #bae6fd;border-radius:6px;resize:vertical" readonly></textarea>
+            <button class="btn btn-xs btn-outline" style="margin-top:6px" onclick="copyCaseSummaryText()">📋 Copy text</button>
+          </div>
+        </div>
+      </div>
+      <!-- IMPLANTS & IMAGES TAB -->
+      <div id="mt-implants" class="modal-tab-panel">
+        <!-- Drive Folder -->
+        <div class="modal-section">
+          <div class="modal-section-title">📁 Case Drive Folder</div>
+          <div id="c-drive-linked-view" style="display:none">
+            <div class="drive-box">
+              <span class="drive-icon">📁</span>
+              <div class="drive-info"><div class="drive-title">Case Folder Linked</div><div class="drive-url" id="c-drive-linked-url"></div></div>
+              <a id="c-drive-open" href="#" target="_blank" class="btn btn-sm btn-drive">Open ↗</a>
+            </div>
+            <button class="btn btn-xs btn-outline" style="margin-top:4px" onclick="document.getElementById('c-drive-linked-view').style.display='none';document.getElementById('c-drive-paste-view').style.display=''">✏️ Change link</button>
+          </div>
+          <div id="c-drive-paste-view">
+            <div style="font-size:12px;font-weight:600;color:var(--gray-600);margin-bottom:4px">Suggested folder name:</div>
+            <div id="c-folder-suggestion" class="folder-name-hint">Fill in patient info first.</div>
+            <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">
+              <button class="btn btn-sm btn-outline" onclick="copyFolderName()">📋 Copy name</button>
+              <a href="https://drive.google.com/drive/folders/1Az8yYpsYyVxldZ-dskFPzrasz8RkTn_c" target="_blank" class="btn btn-sm btn-drive">📁 Open Cases Folder ↗</a>
+            </div>
+            <div class="drive-input-row" style="margin-top:8px">
+              <input id="c-drive-link" placeholder="Paste Drive folder link after creating it…" oninput="updateDriveLinkPreview()" style="font-size:12px">
+            </div>
+            <div id="c-drive-preview" style="margin-top:6px"></div>
+          </div>
+        </div>
+        <!-- Multi-implant list -->
+        <div class="modal-section">
+          <div class="modal-section-title" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+            <span>Implant Components</span>
+            <button class="btn btn-xs btn-outline" style="font-size:11px" onclick="addImplantRow()">+ Add</button>
+            <button class="scan-btn" style="margin-left:auto;font-size:10px" onclick="document.getElementById('scan-implant-input').click()">📷 Scan stickers</button>
+          </div>
+          <!-- Scan sticker help -->
+          <div style="font-size:11px;color:var(--gray-500);margin-bottom:6px;display:flex;align-items:flex-start;gap:6px">
+            <span>💡</span><span>Take a photo of the implant sticker sheet or individual sticker labels — AI will identify all components and add them automatically.</span>
+          </div>
+          <div id="implant-scan-status" class="scan-status"></div>
+          <div id="implant-scan-preview" class="scan-preview"></div>
+          <div id="implant-rows"></div>
+          <div id="implant-empty" style="font-size:12px;color:var(--gray-400);padding:8px 0">No components added. Click "+ Add" or use 📷 Scan stickers.</div>
+        </div>
+        <!-- Cement & Fixation summary -->
+        <div class="modal-section">
+          <div class="form-row">
+            <div class="form-group" style="flex:1"><label>Overall Fixation</label><select id="c-fixation"><option value="">—</option><option>Fully Cemented</option><option>Fully Cementless</option><option>Hybrid (cemented tibial/acetabular, cementless stem)</option><option>Reverse Hybrid</option></select></div>
+            <div class="form-group" style="flex:1"><label>Bearing Surface</label><select id="c-bearing"><option value="">—</option><option>Metal-on-XLPE (MoP)</option><option>Ceramic-on-XLPE (CoP)</option><option>Ceramic-on-Ceramic (CoC)</option><option>Metal-on-Metal (MoM)</option><option>Oxidized Zirconium (OxZr)</option></select></div>
+          </div>
+          <div class="form-group"><label>Operative Notes / Component Sizing Summary</label><textarea id="c-sizes" rows="2" placeholder="e.g. Fem 4, Tib 3 cemented, PE 9mm CR insert; or Cup 52mm press-fit 20° anteversion, stem 12×140mm…"></textarea></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeCaseModal()">Cancel</button>
+      <button class="btn btn-green" onclick="saveCase()">💾 Save Case</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ CONFERENCE MODAL ═══ -->
+<div id="conf-modal" class="modal-overlay">
+  <div class="modal-box" style="max-width:640px">
+    <div class="modal-header"><h3 id="conf-modal-title">Log Conference Session</h3><button class="modal-close" onclick="closeConfModal()">×</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="conf-edit-id">
+      <div class="form-row">
+        <div class="form-group"><label>Date</label><input type="date" id="conf-date"></div>
+        <div class="form-group" style="flex:1"><label>Session Title / Week</label><input id="conf-title" placeholder="e.g. Week 12 — Complex Revision TKA"></div>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-title">🏥 Case Presentation</div>
+        <!-- Case selector: pull from case log -->
+        <div class="form-group" style="margin-bottom:10px">
+          <label>Pull from Case Log <span style="font-size:11px;color:var(--gray-400)">(optional — auto-fills summary)</span></label>
+          <select id="conf-case-select" onchange="onConfCaseSelect(this.value)" style="width:100%">
+            <option value="">— Select a case from log —</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <div class="form-group" style="flex:1"><label>Case Summary / Title</label><input id="conf-case" placeholder="e.g. 72F TKA revision for PJI — DAIR vs 2-stage"></div>
+          <div class="form-group"><label>HN</label><input id="conf-hn" placeholder="HN" style="width:100px"></div>
+        </div>
+        <div class="form-group"><label>Interesting Points / Clinical Dilemma</label><textarea id="conf-interesting" rows="2" placeholder="What made this case educational? What was the clinical challenge?"></textarea></div>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-title">💡 Key Learning Points</div>
+        <textarea id="conf-learning" rows="3" placeholder="List key takeaways from the case discussion…"></textarea>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-title">📖 Review Topics</div>
+        <textarea id="conf-topics" rows="2" placeholder="Topics to review based on this session (e.g. MSIS criteria, antibiotic spacer technique)…"></textarea>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-title">📄 Journal Club</div>
+        <div class="form-group" style="margin-bottom:8px"><label>Paper / Article</label><input id="conf-paper" placeholder="Title, authors, journal, year…"></div>
+        <div class="form-group"><label>Appraisal Notes</label><textarea id="conf-appraisal" rows="2" placeholder="Study design, key findings, limitations, clinical applicability…"></textarea></div>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-title">📁 Drive — Learning Materials</div>
+        <div class="drive-input-row">
+          <input id="conf-drive" placeholder="Paste Drive folder link for this session's materials…" style="font-size:12px" oninput="syncDriveBtn('conf-drive-open','conf-drive')">
+          <a id="conf-drive-open" href="#" target="_blank" class="btn btn-sm btn-drive" style="display:none">Open ↗</a>
+        </div>
+        <a href="https://drive.google.com/drive/folders/16GihYDOUTXuVR-Vz4a2Vh0XZzvs8S7MJ" target="_blank" style="font-size:11px;color:var(--drive)">📁 Open Root Drive Folder →</a>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeConfModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveConf()">💾 Save Session</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ WARD ROUND ENTRY MODAL ═══ -->
+<div id="ward-modal" class="modal-overlay">
+  <div class="modal-box" style="max-width:600px">
+    <div class="modal-header"><h3 id="ward-modal-title">Add Round Entry</h3><button class="modal-close" onclick="closeWardModal()">×</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="ward-case-id">
+      <input type="hidden" id="ward-entry-id">
+      <div class="form-row">
+        <div class="form-group"><label>Date</label><input type="date" id="ward-date"></div>
+        <div class="form-group" style="flex:1"><label>Ward / Location</label>
+          <input id="ward-location" list="ward-datalist" placeholder="e.g. Ward 10N, ICU…">
+          <datalist id="ward-datalist"></datalist>
+        </div>
+        <div class="form-group"><label>Post-op Day</label><input id="ward-pod" type="number" min="0" max="365" style="width:70px" placeholder="0"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group" style="flex:1"><label>Primary Surgeon</label><input id="ward-surgeon" placeholder="Attending / primary surgeon name"></div>
+        <div class="form-group" style="flex:1"><label>Operation Name</label><input id="ward-opname" placeholder="e.g. TKA Right — Medial parapatellar"></div>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-title">Clinical Parameters</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+          <div class="form-group"><label>Pain VAS (0–10)</label><input id="ward-pain" type="number" min="0" max="10" placeholder="0–10"></div>
+          <div class="form-group"><label>Temp (°C)</label><input id="ward-temp" type="number" step="0.1" placeholder="37.0"></div>
+          <div class="form-group"><label>Hematocrit (%)</label><input id="ward-hct" type="number" min="0" max="70" placeholder="35"></div>
+          <div class="form-group"><label>Knee / Hip Flex°</label><input id="ward-rom" placeholder="e.g. 90° / —"></div>
+          <div class="form-group"><label>Fluid Input (mL)</label><input id="ward-input" type="number" placeholder="mL"></div>
+          <div class="form-group"><label>Urine Output (mL)</label><input id="ward-urine" type="number" placeholder="mL"></div>
+        </div>
+        <div class="form-group" style="margin-top:8px"><label>Ambulation Status</label>
+          <select id="ward-ambulation">
+            <option value="">—</option>
+            <option>Bed rest</option><option>Sitting out of bed</option>
+            <option>Standing with support</option><option>Walking with walker</option>
+            <option>Walking with crutches</option><option>Walking independently</option>
+            <option>Full weight-bearing</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-title">Active Problems &amp; Plan</div>
+        <textarea id="ward-problems" rows="3" placeholder="e.g. Wound ooze — change dressing, fever — send cultures, VTE prophylaxis ongoing, PT started…"></textarea>
+      </div>
+      <!-- Discharge Readiness Criteria -->
+      <div class="modal-section" style="background:linear-gradient(135deg,#f0fdf4,#dcfce7);border:1.5px solid #86efac;border-radius:var(--radius)">
+        <div class="modal-section-title" style="color:#166534">✅ Discharge Readiness Criteria</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+          <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;padding:4px">
+            <input type="checkbox" id="dc-pain" style="width:16px;height:16px;accent-color:#16a34a">
+            <span>Pain controlled (oral analgesia only)</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;padding:4px">
+            <input type="checkbox" id="dc-ambulation" style="width:16px;height:16px;accent-color:#16a34a">
+            <span>Ambulation goal met (PT cleared)</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;padding:4px">
+            <input type="checkbox" id="dc-wound" style="width:16px;height:16px;accent-color:#16a34a">
+            <span>Wound satisfactory (dry, no infection signs)</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;padding:4px">
+            <input type="checkbox" id="dc-medical" style="width:16px;height:16px;accent-color:#16a34a">
+            <span>Medical clearance (no systemic issues)</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;padding:4px">
+            <input type="checkbox" id="dc-social" style="width:16px;height:16px;accent-color:#16a34a">
+            <span>Social support / home care arranged</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;padding:4px">
+            <input type="checkbox" id="dc-pt" style="width:16px;height:16px;accent-color:#16a34a">
+            <span>PT/OT rehab goals met</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;padding:4px">
+            <input type="checkbox" id="dc-rom" style="width:16px;height:16px;accent-color:#16a34a">
+            <span>ROM target achieved</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;padding:4px">
+            <input type="checkbox" id="dc-education" style="width:16px;height:16px;accent-color:#16a34a">
+            <span>Patient education / home exercise given</span>
+          </label>
+        </div>
+        <div id="dc-summary" style="margin-top:8px;font-size:12px;font-weight:600;color:#166534"></div>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-title">📁 Clinical Pictures — Drive</div>
+        <div class="drive-input-row">
+          <input id="ward-drive" placeholder="Paste Drive link for wound/clinical photos…" style="font-size:12px" oninput="syncDriveBtn('ward-drive-open','ward-drive')">
+          <a id="ward-drive-open" href="#" target="_blank" class="btn btn-sm btn-drive" style="display:none">Open ↗</a>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeWardModal()">Cancel</button>
+      <button class="btn btn-green" onclick="saveWardEntry()">💾 Save Entry</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ EPA MODAL ═══ -->
+<div id="epa-modal" class="modal-overlay">
+  <div class="modal-box" style="max-width:520px">
+    <div class="modal-header"><h3 id="epa-modal-title">Add EPA Assessment</h3><button class="modal-close" onclick="closeEPAModal()">×</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="em-key">
+      <input type="hidden" id="em-edit-id">
+      <div class="form-row">
+        <div class="form-group"><label>Date</label><input type="date" id="em-date"></div>
+        <div class="form-group"><label>Assessed By</label><input id="em-assessor" placeholder="Faculty name" style="width:180px"></div>
+        <div class="form-group"><label>Setting</label><select id="em-setting"><option>OR</option><option>OPD</option><option>Ward</option><option>Simulation</option><option>Self-Assessment</option></select></div>
+      </div>
+      <div class="form-group" style="margin-bottom:12px">
+        <label>Level</label>
+        <div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap">
+          <button class="epa-lvl-btn" data-lvl="1" onclick="selectEPALevel(1)">L1<br><span>Observe</span></button>
+          <button class="epa-lvl-btn" data-lvl="2" onclick="selectEPALevel(2)">L2<br><span>Direct</span></button>
+          <button class="epa-lvl-btn" data-lvl="3" onclick="selectEPALevel(3)">L3<br><span>Indirect</span></button>
+          <button class="epa-lvl-btn" data-lvl="4" onclick="selectEPALevel(4)">L4<br><span>Unsupervised ✓</span></button>
+          <button class="epa-lvl-btn" data-lvl="5" onclick="selectEPALevel(5)">L5<br><span>Supervise</span></button>
+        </div>
+        <input type="hidden" id="em-level" value="">
+      </div>
+      <div class="form-group"><label>Notes / Feedback</label><textarea id="em-notes" placeholder="Strengths, areas for improvement, specific observations…"></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeEPAModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveEPAEntry()">💾 Save Assessment</button>
+    </div>
+  </div>
+</div>
+
+<style>
+.epa-lvl-btn{flex:1;min-width:70px;padding:8px 6px;border:2px solid var(--gray-200);background:white;border-radius:var(--radius);font-size:12px;font-weight:700;cursor:pointer;text-align:center;transition:all .15s;color:var(--gray-600);line-height:1.4}
+.epa-lvl-btn span{font-size:10px;font-weight:400;display:block;color:var(--gray-400)}
+.epa-lvl-btn.active{border-color:var(--primary);background:var(--primary);color:white}
+.epa-lvl-btn.active span{color:rgba(255,255,255,.8)}
+</style>
+
+<script>
+// ═══════════════════════════════════════════════════
+// GOOGLE DRIVE CONSTANTS
+// ═══════════════════════════════════════════════════
+const DRIVE={
+  root:'https://drive.google.com/drive/folders/16GihYDOUTXuVR-Vz4a2Vh0XZzvs8S7MJ',
+  cases:'https://drive.google.com/drive/folders/1Az8yYpsYyVxldZ-dskFPzrasz8RkTn_c',
+  topics:'https://drive.google.com/drive/folders/1UeXvSYez4jDZEPl32Ul2KupttfG_BGzg',
+  reading:'https://drive.google.com/drive/folders/1UwRwmzmdLaSF0INNO13TPNc_KCTcLjIr',
+};
+
+// ═══════════════════════════════════════════════════
+// STATIC DATA
+// ═══════════════════════════════════════════════════
+const CASE_REQUIREMENTS=[
+  {proc:"Total Knee Arthroplasty",key:"TKA",required:30},
+  {proc:"Total Hip Arthroplasty",key:"THA",required:10},
+  {proc:"Hemiarthroplasty",key:"Hemi",required:5},
+  {proc:"Unicompartmental KA",key:"UKA",required:3},
+  {proc:"Corrective Osteotomy",key:"Osteotomy",required:2},
+  {proc:"Revision Knee Arthroplasty",key:"RevisionKnee",required:5},
+  {proc:"Revision Hip Arthroplasty",key:"RevisionHip",required:5},
+];
+const EPA_DEFS=[
+  {key:"epa1",title:"EPA 1: Primary Knee OA — Perioperative Evaluation & Surgical Management",desc:"Provide complete perioperative care for primary TKA: pre-op workup, intraoperative management, post-op care and rehabilitation."},
+  {key:"epa2",title:"EPA 2: Geriatric Femoral Neck Fracture — Perioperative Management",desc:"Manage elderly patients with femoral neck fracture from pre-op optimization through hemiarthroplasty/THA, including geriatric considerations and rehabilitation."},
+];
+const LEVEL_LABELS=["","Observe only","Direct supervision","Indirect supervision","Unsupervised ✓","Supervise others"];
+
+// ═══════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════
+function ls(k,def){try{const v=localStorage.getItem(k);return v?JSON.parse(v):def}catch{return def}}
+function sw(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{alert('Storage full.')}}
+
+const state={
+  objectives:ls('lms_obj',{
+    cognitive:["Diagnose, treat, and follow up patients with osteoarthritis","Perform comprehensive pre- and post-operative assessment","Diagnose and manage complications of joint replacement","Evaluate radiological findings and interpret laboratory results","Apply evidence-based conservative management","Understand principles of corrective osteotomy and revision arthroplasty","Understand rational design and biomechanics of implant systems","Apply research methodology and critically appraise literature","Select appropriate implants for primary and complex replacement","Understand anatomy and physiology relevant to arthroplasty"],
+    psychomotor:["Perform Total Knee Arthroplasty (TKA) — primary surgeon for ≥30 cases","Perform Total Hip Arthroplasty (THA) — primary surgeon for ≥10 cases","Perform Hemiarthroplasty — primary surgeon for ≥5 cases","Perform Unicompartmental KA (UKA) — primary surgeon for ≥3 cases","Perform Corrective Osteotomy — primary surgeon for ≥2 cases","Prepare patient positioning, instruments, and OR setup","Manage intraoperative complications","Perform post-operative wound care and mobilization planning"],
+    affective:["Demonstrate professionalism, ethics, and integrity in patient care","Communicate effectively with patients, families, and MDT","Collaborate with physiotherapy, nursing, and anesthesia teams","Teach and explain procedures to residents and allied health","Engage in continuous self-directed learning","Work effectively within the healthcare system"],
+  }),
+  objChecked:ls('lms_obj_checked',{}),
+  topics:ls('lms_topics',[
+    {id:1,name:"Anatomy of the hip joint — bony, vascular, neural",cat:"basic",note:"",driveLink:""},
+    {id:2,name:"Anatomy of the knee joint — bony, ligamentous, meniscal",cat:"basic",note:"",driveLink:""},
+    {id:3,name:"Biomechanics of the hip — load transfer, abductor mechanics",cat:"basic",note:"",driveLink:""},
+    {id:4,name:"Biomechanics of the knee — tibiofemoral, patellofemoral",cat:"basic",note:"",driveLink:""},
+    {id:5,name:"Orthopaedic biomaterials — metals, polyethylene, ceramics, cement",cat:"basic",note:"",driveLink:""},
+    {id:6,name:"Implant design rationale — TKA, THA design philosophy",cat:"basic",note:"",driveLink:""},
+    {id:7,name:"Pathophysiology of osteoarthritis",cat:"basic",note:"",driveLink:""},
+    {id:8,name:"Rheumatoid arthritis — pathology and surgical implications",cat:"basic",note:"",driveLink:""},
+    {id:9,name:"Physiology of bone healing and osseointegration",cat:"basic",note:"",driveLink:""},
+    {id:10,name:"ERAS and perioperative optimization",cat:"basic",note:"",driveLink:""},
+    {id:11,name:"Blood management — TXA, cell salvage, transfusion triggers",cat:"basic",note:"",driveLink:""},
+    {id:12,name:"Multimodal analgesia — spinal, nerve blocks, oral analgesia",cat:"basic",note:"",driveLink:""},
+    {id:13,name:"Knee OA — clinical evaluation, grading (K-L), imaging",cat:"knee",note:"",driveLink:""},
+    {id:14,name:"Knee OA — conservative management (PT, bracing, injections)",cat:"knee",note:"",driveLink:""},
+    {id:15,name:"Knee OA — indications and contraindications for TKA",cat:"knee",note:"",driveLink:""},
+    {id:16,name:"TKA — surgical approaches (medial parapatellar, subvastus, midvastus)",cat:"knee",note:"",driveLink:""},
+    {id:17,name:"TKA — alignment philosophies (mechanical vs kinematic)",cat:"knee",note:"",driveLink:""},
+    {id:18,name:"TKA — bone cuts, balancing, component sizing",cat:"knee",note:"",driveLink:""},
+    {id:19,name:"TKA — cemented vs cementless fixation",cat:"knee",note:"",driveLink:""},
+    {id:20,name:"TKA — patella management (resurfacing debate)",cat:"knee",note:"",driveLink:""},
+    {id:21,name:"UKA — indications and surgical technique",cat:"knee",note:"",driveLink:""},
+    {id:22,name:"High Tibial Osteotomy (HTO) — indications and technique",cat:"knee",note:"",driveLink:""},
+    {id:23,name:"TKA — post-operative rehab and outcomes",cat:"knee",note:"",driveLink:""},
+    {id:24,name:"Hip OA — clinical evaluation and imaging",cat:"hip",note:"",driveLink:""},
+    {id:25,name:"Hip OA — conservative management and surgery indications",cat:"hip",note:"",driveLink:""},
+    {id:26,name:"THA — surgical approaches (posterior, anterolateral, DAA)",cat:"hip",note:"",driveLink:""},
+    {id:27,name:"THA — acetabular component placement (anteversion, abduction)",cat:"hip",note:"",driveLink:""},
+    {id:28,name:"THA — femoral component fixation (cemented vs press-fit)",cat:"hip",note:"",driveLink:""},
+    {id:29,name:"THA — bearing surfaces (MoP, CoC, CoP)",cat:"hip",note:"",driveLink:""},
+    {id:30,name:"THA — leg length and offset management",cat:"hip",note:"",driveLink:""},
+    {id:31,name:"Hemiarthroplasty — femoral neck fracture, cemented vs uncemented",cat:"hip",note:"",driveLink:""},
+    {id:32,name:"Geriatric hip fracture — femoral neck, intertrochanteric",cat:"hip",note:"",driveLink:""},
+    {id:33,name:"THA — post-operative rehab and outcomes",cat:"hip",note:"",driveLink:""},
+    {id:34,name:"VTE prophylaxis in arthroplasty — LMWH, aspirin, rivaroxaban",cat:"complications",note:"",driveLink:""},
+    {id:35,name:"Periprosthetic joint infection (PJI) — MSIS criteria",cat:"complications",note:"",driveLink:""},
+    {id:36,name:"PJI — two-stage revision vs DAIR",cat:"complications",note:"",driveLink:""},
+    {id:37,name:"Aseptic loosening — evaluation and management",cat:"complications",note:"",driveLink:""},
+    {id:38,name:"Instability after TKA — causes and revision strategies",cat:"complications",note:"",driveLink:""},
+    {id:39,name:"Instability/dislocation after THA — prevention and management",cat:"complications",note:"",driveLink:""},
+    {id:40,name:"Periprosthetic fracture — Vancouver classification",cat:"complications",note:"",driveLink:""},
+    {id:41,name:"Nerve injuries in arthroplasty",cat:"complications",note:"",driveLink:""},
+    {id:42,name:"Stiffness after TKA — MUA, revision",cat:"complications",note:"",driveLink:""},
+    {id:43,name:"Revision TKA — AORI bone defect classification, augments",cat:"complications",note:"",driveLink:""},
+    {id:44,name:"Revision THA — acetabular reconstruction, tantalum, cages",cat:"complications",note:"",driveLink:""},
+    {id:45,name:"Research design — RCT, cohort, case-control, systematic review",cat:"research",note:"",driveLink:""},
+    {id:46,name:"Statistics for orthopaedics — power calculation, survival analysis",cat:"research",note:"",driveLink:""},
+    {id:47,name:"Critical appraisal — CONSORT, STROBE, PRISMA",cat:"research",note:"",driveLink:""},
+    {id:48,name:"Outcome measures — KOOS, OKS, HOOS, HHS, EQ-5D",cat:"research",note:"",driveLink:""},
+    {id:49,name:"Arthroplasty registries — Thai, AOANJRR, NJR",cat:"research",note:"",driveLink:""},
+  ]),
+  topicsDone:ls('lms_topics_done',{}),
+  cases:ls('lms_cases',[]),
+  epaEntries:ls('lms_epa_entries',[]),
+  research:ls('lms_research',null),
+};
+let nextTopicId=state.topics.reduce((m,t)=>Math.max(m,t.id),0)+1;
+let editingCaseIdx=null;
+
+// ═══════════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════════
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function formatDate(d){if(!d)return'—';const p=d.split('-');if(p.length<3)return d;return`${p[2]}/${p[1]}/${p[0]}`}
+function isValidUrl(u){try{return u&&u.startsWith('http')&&!!new URL(u)}catch{return false}}
+
+function getEffectiveProc(){
+  const sel=document.getElementById('c-proc').value;
+  if(sel==='Other'){return document.getElementById('c-proc-other').value.trim()||'Proc';}
+  return sel||'Proc';
+}
+
+function suggestedFolderName(){
+  const hn=document.getElementById('c-hn').value.trim();
+  const name=document.getElementById('c-name').value.trim();
+  const proc=getEffectiveProc();
+  const date=document.getElementById('c-date').value;
+  const dateStr=date?date.replace(/-/g,''):'';
+  const parts=[dateStr||'Date',proc,name||'Patient',hn||'HN???'].filter(Boolean);
+  return parts.join(' – ');
+}
+
+function toggleOtherProc(sel){
+  const wrap=document.getElementById('c-proc-other-wrap');
+  wrap.style.display=sel.value==='Other'?'':'none';
+  if(sel.value==='Other'){document.getElementById('c-proc-other').focus();}
+  updateFolderSuggestion();
+}
+
+function populateProcDatalist(){
+  const STANDARD=['TKA','THA','Hemi','UKA','Osteotomy','RevisionKnee','RevisionHip'];
+  const custom=state.cases.map(c=>c.proc).filter(p=>p&&!STANDARD.includes(p));
+  const unique=[...new Set(custom)];
+  const dl=document.getElementById('proc-datalist');
+  if(dl)dl.innerHTML=unique.map(p=>`<option value="${p}">`).join('');
+}
+
+function updateFolderSuggestion(){
+  const el=document.getElementById('c-folder-suggestion');
+  if(el)el.textContent=suggestedFolderName();
+}
+
+function updateDriveLinkPreview(){
+  const url=document.getElementById('c-drive-link').value.trim();
+  const openBtn=document.getElementById('c-drive-open');
+  const preview=document.getElementById('c-drive-preview');
+  if(isValidUrl(url)){
+    openBtn.style.display='';openBtn.href=url;
+    preview.innerHTML=`<div class="drive-box"><span class="drive-icon">📁</span><div class="drive-info"><div class="drive-title">Case Drive Folder Linked</div><div class="drive-url">${url}</div></div><a href="${url}" target="_blank" class="btn btn-sm btn-drive">Open ↗</a></div>`;
+  } else {
+    openBtn.style.display='none';
+    preview.innerHTML='';
+  }
+}
+
+function copyFolderName(){
+  const name=suggestedFolderName();
+  navigator.clipboard.writeText(name).then(()=>alert('Copied: '+name)).catch(()=>prompt('Copy this folder name:',name));
+}
+
+// ═══════════════════════════════════════════════════
+// TAB SWITCHING
+// ═══════════════════════════════════════════════════
+function showTab(name,el){
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn,.bnav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  // Activate matching buttons in both top bar and bottom nav
+  document.querySelectorAll(`.tab-btn,.bnav-btn`).forEach(b=>{if(b.getAttribute('onclick')&&b.getAttribute('onclick').includes("'"+name+"'"))b.classList.add('active')});
+  if(name==='topics')renderTopics();
+  if(name==='objectives')renderObjProgress();
+  if(name==='epa')renderEPA();
+  // Scroll to top on mobile tab switch
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ═══════════════════════════════════════════════════
+// DASHBOARD
+// ═══════════════════════════════════════════════════
+function updateDashboard(){
+  const totalObj=Object.values(state.objectives).flat().length;
+  const doneTopic=Object.values(state.topicsDone).filter(Boolean).length;
+  const totalCases=state.cases.length;
+  const surgeonCases=state.cases.filter(c=>c.role==='Surgeon').length;
+  document.getElementById('dash-stats').innerHTML=`
+    <div class="stat-card blue"><div class="sv">${countDoneObj()}/${totalObj}</div><div class="sl">Objectives Done</div></div>
+    <div class="stat-card green"><div class="sv">${doneTopic}/${state.topics.length}</div><div class="sl">Topics Studied</div></div>
+    <div class="stat-card orange"><div class="sv">${totalCases}</div><div class="sl">Cases Logged</div></div>
+    <div class="stat-card blue"><div class="sv">${surgeonCases}</div><div class="sl">Cases as Surgeon</div></div>`;
+  let ch='';
+  CASE_REQUIREMENTS.forEach(r=>{
+    const n=state.cases.filter(c=>c.proc===r.key&&c.role==='Surgeon').length;
+    const pct=Math.min(100,Math.round(n/r.required*100));
+    const col=pct>=100?'green':pct>=50?'orange':'blue';
+    ch+=`<div class="prog-wrap"><div class="prog-label"><span>${r.proc} (${n}/${r.required})</span><span>${pct}%</span></div><div class="prog-bar"><div class="prog-fill ${col}" style="width:${pct}%"></div></div></div>`;
+  });
+  document.getElementById('dash-case-progress').innerHTML=ch;
+  const cats=[{k:'basic',l:'Basic Science',c:'blue'},{k:'knee',l:'Knee',c:'green'},{k:'hip',l:'Hip',c:'orange'},{k:'complications',l:'Complications',c:'blue'},{k:'research',l:'Research',c:'green'}];
+  let th='';
+  cats.forEach(c=>{
+    const total=state.topics.filter(t=>t.cat===c.k).length;
+    const done=state.topics.filter(t=>t.cat===c.k&&state.topicsDone[t.id]).length;
+    const pct=total?Math.round(done/total*100):0;
+    th+=`<div class="prog-wrap"><div class="prog-label"><span>${c.l} (${done}/${total})</span><span>${pct}%</span></div><div class="prog-bar"><div class="prog-fill ${c.c}" style="width:${pct}%"></div></div></div>`;
+  });
+  document.getElementById('dash-topic-progress').innerHTML=th;
+}
+function countDoneObj(){let n=0;Object.entries(state.objectives).forEach(([d,arr])=>arr.forEach((_,i)=>{if(state.objChecked[d+'_'+i])n++}));return n}
+
+// ═══════════════════════════════════════════════════
+// OBJECTIVES
+// ═══════════════════════════════════════════════════
+function renderObjectives(){
+  ['cognitive','psychomotor','affective'].forEach(domain=>{
+    const el=document.getElementById('obj-'+domain);
+    const cls=domain==='psychomotor'?'psychomotor':domain==='affective'?'affective':'';
+    el.innerHTML=state.objectives[domain].map((obj,i)=>{
+      const key=domain+'_'+i;const done=state.objChecked[key];
+      return`<div class="obj-item ${cls} ${done?'done':''}" id="oi-${key}">
+        <input type="checkbox" ${done?'checked':''} onchange="toggleObj('${key}',this,document.getElementById('oi-${key}'))">
+        <span class="obj-text" id="ot-${key}">${obj}</span>
+        <div class="obj-actions">
+          <button class="btn-icon" onclick="editObjective('${domain}',${i})">✏️</button>
+          <button class="btn-icon" onclick="deleteObjective('${domain}',${i})">🗑️</button>
+        </div>
+      </div>`;
+    }).join('');
+  });
+  renderObjProgress();
+}
+function toggleObj(key,cb,item){state.objChecked[key]=cb.checked;sw('lms_obj_checked',state.objChecked);item.classList.toggle('done',cb.checked);renderObjProgress();updateDashboard()}
+function renderObjProgress(){
+  const domains=['cognitive','psychomotor','affective'];
+  const labels={cognitive:'Cognitive',psychomotor:'Psychomotor',affective:'Affective'};
+  const colors={cognitive:'blue',psychomotor:'green',affective:'orange'};
+  let html='';
+  domains.forEach(d=>{
+    const arr=state.objectives[d]||[];
+    const done=arr.filter((_,i)=>state.objChecked[d+'_'+i]).length;
+    const pct=arr.length?Math.round(done/arr.length*100):0;
+    html+=`<div class="prog-wrap"><div class="prog-label"><span>${labels[d]} (${done}/${arr.length})</span><span>${pct}%</span></div><div class="prog-bar"><div class="prog-fill ${colors[d]}" style="width:${pct}%"></div></div></div>`;
+  });
+  const el=document.getElementById('obj-progress');if(el)el.innerHTML=html;
+}
+function editObjective(domain,i){
+  const el=document.getElementById('ot-'+domain+'_'+i);
+  const cur=state.objectives[domain][i];
+  el.innerHTML=`<input class="inline-edit" value="${cur.replace(/"/g,'&quot;')}" onblur="saveObjEdit('${domain}',${i},this.value)" onkeydown="if(event.key==='Enter')this.blur()">`;
+  el.querySelector('input').focus();
+}
+function saveObjEdit(domain,i,val){if(!val.trim())return renderObjectives();state.objectives[domain][i]=val.trim();sw('lms_obj',state.objectives);renderObjectives()}
+function deleteObjective(domain,i){
+  if(!confirm('Delete this objective?'))return;
+  const newChecked={};
+  Object.entries(state.objChecked).forEach(([k,v])=>{const[d,idx]=k.split('_');if(d!==domain){newChecked[k]=v;return;}const n=parseInt(idx);if(n<i)newChecked[k]=v;else if(n>i)newChecked[d+'_'+(n-1)]=v;});
+  state.objChecked=newChecked;state.objectives[domain].splice(i,1);
+  sw('lms_obj',state.objectives);sw('lms_obj_checked',state.objChecked);
+  renderObjectives();updateDashboard();
+}
+function addObjective(domain){const text=prompt('Enter new objective:');if(!text||!text.trim())return;state.objectives[domain].push(text.trim());sw('lms_obj',state.objectives);renderObjectives();updateDashboard()}
+
+// ═══════════════════════════════════════════════════
+// TOPICS
+// ═══════════════════════════════════════════════════
+let topicFilter='all';
+function filterTopics(f,el){topicFilter=f;document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));if(el)el.classList.add('active');renderTopics()}
+
+function renderTopics(){
+  const list=document.getElementById('topics-list');
+  const catColors={basic:'badge-blue',knee:'badge-green',hip:'badge-orange',complications:'badge-red',research:'badge-gray'};
+  const catLabels={basic:'Basic Science',knee:'Knee',hip:'Hip',complications:'Complications',research:'Research'};
+  let filtered=state.topics.filter(t=>{
+    if(topicFilter==='all')return true;
+    if(topicFilter==='done')return state.topicsDone[t.id];
+    if(topicFilter==='pending')return!state.topicsDone[t.id];
+    return t.cat===topicFilter;
+  });
+  if(!filtered.length){list.innerHTML='<div class="empty-state"><div class="ei">📚</div>No topics match this filter.</div>';return;}
+  list.innerHTML=filtered.map(t=>{
+    const done=state.topicsDone[t.id];
+    const hasDrive=isValidUrl(t.driveLink);
+    return`<div class="topic-row" id="trow-${t.id}">
+      <div class="topic-header" onclick="toggleTopicBody(${t.id})">
+        <input type="checkbox" ${done?'checked':''} onclick="event.stopPropagation()" onchange="toggleTopic(${t.id},this)">
+        <span class="topic-name ${done?'done':''}" id="tn-${t.id}">${t.name}</span>
+        <span class="badge ${catColors[t.cat]}" style="margin-right:6px">${catLabels[t.cat]}</span>
+        ${hasDrive?'<span class="badge badge-drive">📁</span>':''}
+        <div class="topic-actions" onclick="event.stopPropagation()">
+          <button class="btn-icon" onclick="editTopicName(${t.id})">✏️</button>
+          <button class="btn-icon" onclick="deleteTopic(${t.id})">🗑️</button>
+        </div>
+        <span class="topic-expand-icon" id="tei-${t.id}">▶</span>
+      </div>
+      <div class="topic-body" id="tbody-${t.id}">
+        <div class="modal-section-title" style="margin-bottom:8px">STUDY MATERIALS — GOOGLE DRIVE</div>
+        ${hasDrive?`<div class="drive-box"><span class="drive-icon">📁</span><div class="drive-info"><div class="drive-title">Drive Folder Linked</div><div class="drive-url">${t.driveLink}</div></div><a href="${t.driveLink}" target="_blank" class="btn btn-sm btn-drive">Open ↗</a></div>`:''}
+        <div class="drive-input-row">
+          <input id="tdl-${t.id}" value="${t.driveLink||''}" placeholder="Paste Google Drive folder link for this topic…" style="font-size:12px" onchange="saveTopicDrive(${t.id},this.value)">
+          <a href="${DRIVE.topics}" target="_blank" class="btn btn-sm btn-drive" style="white-space:nowrap">Topics Folder ↗</a>
+        </div>
+        <hr class="section-sep">
+        <div class="modal-section-title" style="margin-bottom:6px">STUDY NOTES</div>
+        <textarea style="width:100%;font-size:12px" placeholder="Add study notes, key concepts, references…" onblur="saveTopicNote(${t.id},this.value)">${t.note||''}</textarea>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function saveTopicDrive(id,url){
+  const t=state.topics.find(x=>x.id===id);
+  if(t){t.driveLink=url.trim();sw('lms_topics',state.topics);}
+  // Update the drive box in place
+  const body=document.getElementById('tbody-'+id);
+  if(body&&isValidUrl(url)){
+    const existing=body.querySelector('.drive-box');
+    const html=`<div class="drive-box"><span class="drive-icon">📁</span><div class="drive-info"><div class="drive-title">Drive Folder Linked</div><div class="drive-url">${url}</div></div><a href="${url}" target="_blank" class="btn btn-sm btn-drive">Open ↗</a></div>`;
+    if(existing)existing.outerHTML=html;else body.insertAdjacentHTML('afterbegin',html);
+  }
+  updateDashboard();
+}
+
+function toggleTopicBody(id){
+  const body=document.getElementById('tbody-'+id);
+  const icon=document.getElementById('tei-'+id);
+  body.classList.toggle('open');icon.classList.toggle('open');
+}
+function toggleTopic(id,cb){state.topicsDone[id]=cb.checked;sw('lms_topics_done',state.topicsDone);const el=document.getElementById('tn-'+id);if(el)el.classList.toggle('done',cb.checked);updateDashboard()}
+function saveTopicNote(id,val){const t=state.topics.find(x=>x.id===id);if(t){t.note=val;sw('lms_topics',state.topics)}}
+function editTopicName(id){
+  const el=document.getElementById('tn-'+id);
+  const t=state.topics.find(x=>x.id===id);
+  if(!t||!el)return;
+  el.innerHTML=`<input class="inline-edit" value="${t.name.replace(/"/g,'&quot;')}" onblur="saveTopicName(${id},this.value)" onkeydown="if(event.key==='Enter')this.blur()" onclick="event.stopPropagation()">`;
+  el.querySelector('input').focus();el.querySelector('input').select();
+}
+function saveTopicName(id,val){if(!val.trim())return renderTopics();const t=state.topics.find(x=>x.id===id);if(t){t.name=val.trim();sw('lms_topics',state.topics)}renderTopics()}
+function deleteTopic(id){if(!confirm('Delete this topic?'))return;state.topics=state.topics.filter(t=>t.id!==id);delete state.topicsDone[id];sw('lms_topics',state.topics);sw('lms_topics_done',state.topicsDone);renderTopics();updateDashboard()}
+function addTopicPrompt(){
+  const name=prompt('Topic name:');if(!name||!name.trim())return;
+  const cat=prompt('Category (basic/knee/hip/complications/research):','basic');
+  const validCats=['basic','knee','hip','complications','research'];
+  state.topics.push({id:nextTopicId++,name:name.trim(),cat:validCats.includes(cat)?cat:'basic',note:'',driveLink:''});
+  sw('lms_topics',state.topics);renderTopics();updateDashboard();
+}
+
+// ═══════════════════════════════════════════════════
+// CASE LOG
+// ═══════════════════════════════════════════════════
+function renderCaseRequirements(){
+  const el=document.getElementById('case-requirements');
+  el.innerHTML=CASE_REQUIREMENTS.map(r=>{
+    const n=state.cases.filter(c=>c.proc===r.key&&c.role==='Surgeon').length;
+    const total=state.cases.filter(c=>c.proc===r.key).length;
+    const met=n>=r.required;
+    return`<div class="case-req-card ${met?'met':''}">
+      <div class="rp">${r.proc}</div>
+      <div class="rc">${n} / ${r.required}</div>
+      <div class="rl">as primary surgeon</div>
+      ${total>n?`<div style="font-size:11px;color:var(--gray-400);margin-top:2px">${total-n} assist/observe</div>`:''}
+      ${met?'<div style="font-size:18px;margin-top:4px">✅</div>':''}
+    </div>`;
+  }).join('');
+}
+
+function renderCaseTable(){
+  const tbody=document.getElementById('case-tbody');
+  const empty=document.getElementById('case-empty');
+  const table=document.getElementById('case-table');
+  const badge=document.getElementById('case-count-badge');
+  badge.textContent=state.cases.length+' cases';
+  if(!state.cases.length){table.style.display='none';empty.style.display='block';return;}
+  table.style.display='';empty.style.display='none';
+  tbody.innerHTML=state.cases.map((c,idx)=>{
+    const roleColor=c.role==='Surgeon'?'badge-green':c.role==='Assistant'?'badge-blue':'badge-gray';
+    const stars='★'.repeat(c.difficulty||0)+'☆'.repeat(3-(c.difficulty||0));
+    const starColor=c.difficulty>=2?'color:#f59e0b':'color:var(--gray-300)';
+    const driveCell=isValidUrl(c.driveLink)?`<a href="${c.driveLink}" target="_blank" class="btn btn-xs btn-drive" title="${c.driveLink}">📁</a>`:'<span style="color:var(--gray-300)">—</span>';
+    const interestingBadge=c.interesting?'<span title="Interesting Case" style="font-size:14px">💡📖</span>':'';
+    return`<tr${c.interesting?' style="background:linear-gradient(90deg,#fffbeb,transparent)"':''}>
+      <td>${idx+1} ${interestingBadge}</td>
+      <td style="white-space:nowrap">${formatDate(c.date)}</td>
+      <td style="font-size:12px;color:var(--gray-500)">${c.hn||'—'}</td>
+      <td>${c.name||'—'}</td>
+      <td><strong>${c.proc||'—'}</strong></td>
+      <td style="font-size:12px">${c.attending||'—'}</td>
+      <td><span class="badge ${roleColor}">${c.role}</span></td>
+      <td><span style="${starColor};font-size:13px">${stars}</span></td>
+      <td>${driveCell}</td>
+      <td style="white-space:nowrap">
+        <button class="btn-icon" onclick="openCaseModal(${idx})" title="Edit">✏️</button>
+        <button class="btn-icon" onclick="deleteCase(${idx})" title="Delete">🗑️</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+// CASE MODAL
+function openCaseModal(idx=null){
+  editingCaseIdx=idx;
+  document.getElementById('case-modal-title').textContent=idx===null?'Log New Case':'Edit Case';
+  const fields=['c-date','c-hn','c-name','c-age','c-sex','c-attending','c-comorbid','c-diagnosis','c-classification','c-problem','c-proc','c-proc-other','c-side','c-role','c-preop','c-intraop','c-notes','c-mfr','c-model','c-sizes','c-fixation','c-drive-link','c-xray-link'];
+  fields.forEach(f=>{const el=document.getElementById(f);if(el)el.value=''});
+  document.getElementById('c-proc-other-wrap').style.display='none';
+  populateProcDatalist();
+  document.getElementById('c-difficulty').value='0';
+  renderStarRating('c-difficulty-stars','c-difficulty',0);
+  document.getElementById('c-drive-preview').innerHTML='';
+  document.getElementById('c-drive-open').style.display='none';
+  document.getElementById('c-xray-open').style.display='none';
+  document.getElementById('c-folder-suggestion').textContent='Fill in HN, procedure, and date to generate a suggestion.';
+  showModalTab('mt-patient',document.querySelector('.modal-tab-btn'));
+
+  if(idx!==null){
+    const c=state.cases[idx];
+    const STANDARD=['TKA','THA','Hemi','UKA','Osteotomy','RevisionKnee','RevisionHip'];
+    ['date','hn','name','age','sex','attending','comorbid','diagnosis','classification','problem','side','role','preop','intraop','notes','mfr','model','sizes','fixation'].forEach(f=>{
+      const el=document.getElementById('c-'+f.replace(/([A-Z])/g,'-$1').toLowerCase());
+      if(el&&c[f])el.value=c[f];
+    });
+    if(c.proc){
+      if(STANDARD.includes(c.proc)){document.getElementById('c-proc').value=c.proc;}
+      else{document.getElementById('c-proc').value='Other';document.getElementById('c-proc-other').value=c.proc;document.getElementById('c-proc-other-wrap').style.display='';}
+    }
+    if(c.driveLink){document.getElementById('c-drive-link').value=c.driveLink;updateDriveLinkPreview();}
+    if(c.xrayLink){
+      document.getElementById('c-xray-link').value=c.xrayLink;
+      const ob=document.getElementById('c-xray-open');ob.style.display='';ob.href=c.xrayLink;
+    }
+    const diff=c.difficulty||0;
+    document.getElementById('c-difficulty').value=diff;
+    renderStarRating('c-difficulty-stars','c-difficulty',diff);
+  }
+
+  // Live update folder suggestion on field changes
+  ['c-hn','c-name','c-proc','c-date'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el)el.addEventListener('input',updateFolderSuggestion);
+  });
+  updateFolderSuggestion();
+  document.getElementById('case-modal').classList.add('open');
+}
+function closeCaseModal(){document.getElementById('case-modal').classList.remove('open');editingCaseIdx=null;}
+
+function saveCase(){
+  const date=document.getElementById('c-date').value;
+  const proc=getEffectiveProc()==='Proc'?'':getEffectiveProc();
+  if(!date||!proc){alert('Date and procedure are required.');return;}
+  const driveLink=document.getElementById('c-drive-link').value.trim();
+  const xrayLink=document.getElementById('c-xray-link').value.trim();
+  const caseData={
+    id:editingCaseIdx!==null?state.cases[editingCaseIdx].id:uid(),
+    date,hn:document.getElementById('c-hn').value.trim(),
+    name:document.getElementById('c-name').value.trim(),
+    age:document.getElementById('c-age').value,
+    sex:document.getElementById('c-sex').value,
+    attending:document.getElementById('c-attending').value.trim(),
+    comorbid:document.getElementById('c-comorbid').value.trim(),
+    diagnosis:document.getElementById('c-diagnosis').value.trim(),
+    classification:document.getElementById('c-classification').value.trim(),
+    problem:document.getElementById('c-problem').value.trim(),
+    proc,side:document.getElementById('c-side').value,
+    role:document.getElementById('c-role').value,
+    difficulty:parseInt(document.getElementById('c-difficulty').value)||0,
+    preop:document.getElementById('c-preop').value.trim(),
+    intraop:document.getElementById('c-intraop').value.trim(),
+    notes:document.getElementById('c-notes').value.trim(),
+    mfr:document.getElementById('c-mfr').value.trim(),
+    model:document.getElementById('c-model').value.trim(),
+    sizes:document.getElementById('c-sizes').value.trim(),
+    fixation:document.getElementById('c-fixation').value,
+    driveLink,xrayLink,
+    createdAt:editingCaseIdx!==null?state.cases[editingCaseIdx].createdAt:new Date().toISOString(),
+  };
+  if(editingCaseIdx!==null)state.cases[editingCaseIdx]=caseData;
+  else state.cases.push(caseData);
+  sw('lms_cases',state.cases);
+  closeCaseModal();renderCaseRequirements();renderCaseTable();updateDashboard();
+}
+function deleteCase(idx){if(!confirm('Delete this case?'))return;state.cases.splice(idx,1);sw('lms_cases',state.cases);renderCaseRequirements();renderCaseTable();updateDashboard()}
+
+// STAR RATING
+function renderStarRating(containerId,inputId,value){
+  const el=document.getElementById(containerId);if(!el)return;
+  el.innerHTML=[1,2,3].map(i=>`<span class="star ${i<=value?'active':''}" onclick="setStarRating('${containerId}','${inputId}',${i})" onmouseover="hoverStar('${containerId}',${i})" onmouseout="unhoverStar('${containerId}','${inputId}')">★</span>`).join('');
+}
+function setStarRating(cid,iid,val){document.getElementById(iid).value=val;renderStarRating(cid,iid,val)}
+function hoverStar(cid,val){document.querySelectorAll(`#${cid} .star`).forEach((s,i)=>s.classList.toggle('active',i+1<=val))}
+function unhoverStar(cid,iid){renderStarRating(cid,iid,parseInt(document.getElementById(iid).value)||0)}
+
+// MODAL TABS
+function showModalTab(id,el){
+  document.querySelectorAll('.modal-tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.modal-tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(el)el.classList.add('active');
+}
+
+// ═══════════════════════════════════════════════════
+// EPA PROGRESSION
+// ═══════════════════════════════════════════════════
+function renderEPA(){
+  const sec=document.getElementById('epa-section');
+  sec.innerHTML=EPA_DEFS.map(epa=>{
+    const entries=state.epaEntries.filter(e=>e.epaKey===epa.key).sort((a,b)=>new Date(a.date)-new Date(b.date));
+    const latest=entries.length?entries[entries.length-1]:null;
+    const currentLevel=latest?latest.level:0;
+    return`<div class="epa-card">
+      <div class="epa-card-header">
+        <div style="flex:1">
+          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--primary);opacity:.7;margin-bottom:2px">Entrustable Performance Activity</div>
+          <h4>${epa.title}</h4>
+          <p style="font-size:12px;color:var(--gray-600);margin-top:4px">${epa.desc}</p>
+        </div>
+        <div style="text-align:center;margin-left:16px;flex-shrink:0">
+          <div class="epa-level-badge">${currentLevel?'L'+currentLevel:'—'}</div>
+          <div style="font-size:11px;color:var(--gray-500);margin-top:2px">${currentLevel?LEVEL_LABELS[currentLevel]:'Not assessed'}</div>
+          ${currentLevel>=4?'<div style="font-size:18px">✅</div>':''}
+        </div>
+      </div>
+      <div class="epa-card-body">
+        ${entries.length>=2?renderEPAChart(entries):'<div style="font-size:12px;color:var(--gray-400);margin-bottom:10px">Add at least 2 assessments to see progression chart.</div>'}
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+          <div style="font-size:12px;font-weight:700;color:var(--gray-600)">ASSESSMENT HISTORY (${entries.length})</div>
+          <button class="btn btn-sm btn-primary" onclick="openEPAModal('${epa.key}')">+ Add Assessment</button>
+        </div>
+        ${entries.length?`<div class="epa-timeline">${[...entries].reverse().map(e=>renderEPAEntry(e)).join('')}</div>`
+          :'<div class="empty-state" style="padding:16px"><div class="ei">⭐</div>No assessments recorded yet.</div>'}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderEPAEntry(e){
+  const levelColors=['','#6b7280','#2563eb','#d97706','#0e7c5e','#7c3aed'];
+  const lc=levelColors[e.level]||'#6b7280';
+  return`<div class="epa-entry">
+    <div class="epa-dot" style="background:${lc}"></div>
+    <div class="epa-entry-content">
+      <div class="epa-entry-header">
+        <span class="badge" style="background:${lc}20;color:${lc}">L${e.level} — ${LEVEL_LABELS[e.level]}</span>
+        <span class="epa-entry-date">${formatDate(e.date)}</span>
+        <span class="badge badge-gray" style="font-size:10px">${e.setting||''}</span>
+        ${e.assessedBy?`<span style="font-size:12px;color:var(--gray-500)">by ${e.assessedBy}</span>`:''}
+        <div class="epa-entry-actions">
+          <button class="btn-icon" onclick="editEPAEntry('${e.id}')">✏️</button>
+          <button class="btn-icon" onclick="deleteEPAEntry('${e.id}')">🗑️</button>
+        </div>
+      </div>
+      ${e.notes?`<div class="epa-entry-notes">${e.notes}</div>`:''}
+    </div>
+  </div>`;
+}
+
+function renderEPAChart(entries){
+  const W=500,H=90,PAD=32,INNER_W=W-PAD*2,INNER_H=H-18;
+  const pts=entries.map((e,i)=>({x:PAD+i*(INNER_W/(entries.length-1)),y:H-8-(e.level-1)*(INNER_H/4)}));
+  const polyline=pts.map(p=>`${p.x},${p.y}`).join(' ');
+  const levelColors=['','#6b7280','#2563eb','#d97706','#0e7c5e','#7c3aed'];
+  const dots=pts.map((p,i)=>`<circle cx="${p.x}" cy="${p.y}" r="5" fill="${levelColors[entries[i].level]||'#6b7280'}" stroke="white" stroke-width="2"><title>L${entries[i].level} — ${formatDate(entries[i].date)}</title></circle>`).join('');
+  const yLabels=[1,2,3,4,5].map(l=>{
+    const y=H-8-(l-1)*(INNER_H/4);
+    return`<text x="${PAD-5}" y="${y+4}" font-size="10" fill="#9ca3af" text-anchor="end">L${l}</text><line x1="${PAD}" y1="${y}" x2="${W-PAD}" y2="${y}" stroke="${l===4?'#0e7c5e':'#e5e7eb'}" stroke-width="${l===4?1.5:1}" stroke-dasharray="${l===4?'6,3':''}"/>`;
+  }).join('');
+  return`<div class="epa-chart-wrap">
+    <div style="font-size:11px;font-weight:700;color:var(--gray-400);margin-bottom:4px;text-transform:uppercase;letter-spacing:.04em">Progression Chart — <span style="color:var(--secondary)">target: L4</span></div>
+    <svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:${W}px;overflow:visible">
+      ${yLabels}
+      <polyline points="${polyline}" fill="none" stroke="var(--primary)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="${W-PAD+6}" y="${H-8-(3)*(INNER_H/4)+4}" font-size="9" fill="#0e7c5e">Target</text>
+      ${dots}
+    </svg>
+  </div>`;
+}
+
+function openEPAModal(key,editId=null){
+  document.getElementById('em-key').value=key;
+  document.getElementById('em-edit-id').value=editId||'';
+  document.getElementById('epa-modal-title').textContent=editId?'Edit Assessment':'Add EPA Assessment';
+  document.getElementById('em-date').value=new Date().toISOString().split('T')[0];
+  document.getElementById('em-assessor').value='';
+  document.getElementById('em-setting').value='OR';
+  document.getElementById('em-notes').value='';
+  selectEPALevel(0);
+  if(editId){
+    const e=state.epaEntries.find(x=>x.id===editId);
+    if(e){document.getElementById('em-date').value=e.date;document.getElementById('em-assessor').value=e.assessedBy||'';document.getElementById('em-setting').value=e.setting||'OR';document.getElementById('em-notes').value=e.notes||'';selectEPALevel(e.level);}
+  }
+  document.getElementById('epa-modal').classList.add('open');
+}
+function closeEPAModal(){document.getElementById('epa-modal').classList.remove('open')}
+function selectEPALevel(lvl){document.getElementById('em-level').value=lvl;document.querySelectorAll('.epa-lvl-btn').forEach(b=>b.classList.toggle('active',parseInt(b.dataset.lvl)===lvl))}
+function saveEPAEntry(){
+  const level=parseInt(document.getElementById('em-level').value)||0;
+  const date=document.getElementById('em-date').value;
+  if(!level){alert('Please select a level.');return;}
+  if(!date){alert('Please enter a date.');return;}
+  const key=document.getElementById('em-key').value;
+  const editId=document.getElementById('em-edit-id').value;
+  const entry={id:editId||uid(),epaKey:key,date,level,assessedBy:document.getElementById('em-assessor').value.trim(),setting:document.getElementById('em-setting').value,notes:document.getElementById('em-notes').value.trim(),createdAt:editId?(state.epaEntries.find(x=>x.id===editId)||{}).createdAt||new Date().toISOString():new Date().toISOString()};
+  if(editId){const idx=state.epaEntries.findIndex(x=>x.id===editId);if(idx>=0)state.epaEntries[idx]=entry;else state.epaEntries.push(entry);}
+  else state.epaEntries.push(entry);
+  sw('lms_epa_entries',state.epaEntries);
+  closeEPAModal();renderEPA();
+}
+function editEPAEntry(id){const e=state.epaEntries.find(x=>x.id===id);if(!e)return;openEPAModal(e.epaKey,id)}
+function deleteEPAEntry(id){if(!confirm('Delete this assessment?'))return;state.epaEntries=state.epaEntries.filter(e=>e.id!==id);sw('lms_epa_entries',state.epaEntries);renderEPA()}
+
+// ═══════════════════════════════════════════════════
+// RESEARCH
+// ═══════════════════════════════════════════════════
+function saveResearch(){
+  const title=document.getElementById('res-title').value.trim();
+  if(!title){alert('Please enter a project title.');return;}
+  state.research={title,type:document.getElementById('res-type').value,status:document.getElementById('res-status').value};
+  sw('lms_research',state.research);showResearch();
+}
+function showResearch(){
+  if(!state.research)return;
+  const d=document.getElementById('res-display');d.style.display='block';
+  d.innerHTML=`<strong>${state.research.title}</strong> <span class="badge badge-blue" style="margin-left:8px">${state.research.type}</span> <span class="badge badge-orange" style="margin-left:6px">${state.research.status}</span>`;
+  document.getElementById('res-title').value=state.research.title;
+  document.getElementById('res-type').value=state.research.type;
+  document.getElementById('res-status').value=state.research.status;
+}
+
+// ═══════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════
+document.getElementById('todayDate').textContent=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+document.getElementById('c-date').value=new Date().toISOString().split('T')[0];
+// xray link live preview
+document.getElementById('c-xray-link').addEventListener('input',function(){
+  const ob=document.getElementById('c-xray-open');
+  if(isValidUrl(this.value)){ob.style.display='';ob.href=this.value;}
+  else ob.style.display='none';
+});
+renderObjectives();
+renderTopics();
+renderCaseRequirements();
+renderCaseTable();
+renderEPA();
+showResearch();
+updateDashboard();
+renderStarRating('c-difficulty-stars','c-difficulty',0);
+renderConf();
+renderWard();
+</script>
+
+<script>
+// ═══════════════════════════════════════════════════
+// IMPLANT DATABASE  (joint-aware: hip / knee)
+// ═══════════════════════════════════════════════════
+// techLink → manufacturer's surgical-technique library URL
+const IMPLANT_DB={
+  'Zimmer Biomet':{color:'#0054a6',short:'ZB',
+    techLink:'https://www.zimmerbiomet.com/en/medical-professionals/education-and-events.html',
+    knee:{
+      'Femoral Component':['Persona CR','Persona PS','Persona RP (Rotating Platform)','NexGen CR-Flex','NexGen LPS-Flex','NexGen LCCK (Legacy Constrained Condylar)','Vanguard CR','Vanguard PS','MOST Options Constrained'],
+      'Tibial Baseplate':['Persona Tibial','NexGen Tibial Tray','Vanguard Tibial','Trabecular Metal (TM) Tibial'],
+      'Polyethylene Insert':['Persona CR Insert','Persona PS Insert','Persona RP Insert','NexGen CR-Flex PE','NexGen LPS-Flex PE','NexGen LCCK Tibial Insert','Vivacit-E HXLPE Insert'],
+      'Patella Button':['Persona Patella','NexGen Patella','Anatomic All-Poly Patella'],
+      'Augment / Cone (Knee)':['TM Tibial Cone — Small','TM Tibial Cone — Large','TM Femoral Cone — Small','TM Femoral Cone — Large','Metal Wedge Augment — Tibial','Metal Wedge Augment — Femoral'],
+      'Stem Extension (Knee)':['Persona Press-fit Stem','Persona Cemented Stem','NexGen Offset Stem Extension','NexGen Straight Stem Extension'],
+    },
+    hip:{
+      'Acetabular Cup':['G7 Acetabular System (Cementless)','Continuum Acetabular Cup','Trabecular Metal (TM) Primary Shell','TM Revision Shell','Trilogy Acetabular Cup (Primary)','Allograft Bone Cup'],
+      'Acetabular Liner':['G7 CoP (Highly Cross-linked PE) Liner','G7 E1 HXLPE Liner','G7 CoC (Ceramic-on-Ceramic) Liner','Continuum XLPE Liner'],
+      'Femoral Stem':['Taperloc Complete (Cementless)','Taperloc Microplasty (Short Stem)','M/L Taper Hip Prosthesis','M/L Taper Kinectiv (Modular)','Arcos Modular Hip System','Wagner Cone Revision Stem','ZMR Revision Hip System'],
+      'Femoral Head':['CoCr 28mm','CoCr 32mm','CoCr 36mm','CoCr 40mm','CoCr 44mm','Biolox delta Ceramic 28mm','Biolox delta Ceramic 32mm','Biolox delta Ceramic 36mm','Biolox delta Ceramic 40mm'],
+      'Augment / Cone (Hip)':['TM Acetabular Augment — Superior','TM Acetabular Augment — Posterior','TM Acetabular Augment — Anterior','TM Structural Graft'],
+      'Stem Extension (Hip)':['Arcos Press-fit Distal Stem','ZMR Cemented Distal Stem'],
+    },
+  },
+  'Stryker':{color:'#e84c00',short:'STR',
+    techLink:'https://www.stryker.com/us/en/joint-replacement/products.html',
+    knee:{
+      'Femoral Component':['Triathlon CR','Triathlon PS','Triathlon TS (Total Stabilizer)','Triathlon CS (Condylar Stabilizing)','Triathlon Tritanium (Cementless)','Scorpio NRG CR','Scorpio NRG PS','GMK Sphere (Bicruciate-retaining)'],
+      'Tibial Baseplate':['Triathlon Tibial Baseplate (Metal)','Triathlon All-Poly Tibial (Cemented)','Triathlon Tritanium Tibial (Cementless)','Restoration T3 Tibial'],
+      'Polyethylene Insert':['Triathlon CR Insert','Triathlon PS Insert','Triathlon TS Insert','X3 HXLPE CR','X3 HXLPE PS'],
+      'Patella Button':['Triathlon Patella (Symmetric)','Triathlon Natural Curve Patella','Scorpio Patella'],
+      'Augment / Cone (Knee)':['Knee Cone Augment — Tibial','Knee Cone Augment — Femoral','Metal Wedge Augment — Tibial','Femoral Sleeve','Tibial Sleeve'],
+      'Stem Extension (Knee)':['Triathlon Modular Stem Extension','Restoration T3 Fluted Stem'],
+    },
+    hip:{
+      'Acetabular Cup':['Trident II Hemispherical Cup','Tritanium Primary Shell (Cementless)','Tritanium Revision Shell','Restoration T3 Acetabular Shell','Trident Acetabular System (Legacy)'],
+      'Acetabular Liner':['X3 HXLPE Liner','CoP Liner (CoCr-on-PE)','Biolox delta CoC Liner'],
+      'Femoral Stem':['Accolade II (Wedge-tapered, Cementless)','Accolade TMZF (Primary)','Exeter Polished Taper (Cemented)','ABG II HA (Anatomic)','Restoration Modular Revision','Restoration T3 Modular Revision','Secur-Fit Advanced (Primary)'],
+      'Femoral Head':['CoCr 28mm','CoCr 32mm','CoCr 36mm','CoCr 40mm','Biolox delta Ceramic 28mm','Biolox delta Ceramic 32mm','Biolox delta Ceramic 36mm','Biolox Forte Ceramic 28mm','Large Head 40mm','Large Head 44mm'],
+      'Augment / Cone (Hip)':['Trident Augment — Superior','Trident Augment — Posterior'],
+      'Stem Extension (Hip)':['Restoration Modular Distal Stem','T3 Fluted Tapered Stem'],
+    },
+  },
+  'DePuy Synthes (J&J)':{color:'#cc0000',short:'DPS',
+    techLink:'https://www.jnjmedtech.com/en-US/patient/joint-reconstruction/knee/attune-knee-system',
+    knee:{
+      'Femoral Component':['ATTUNE CR (Cruciate-Retaining)','ATTUNE PS (Posterior-Stabilized)','ATTUNE S+ (Medial-Stabilized)','ATTUNE Revision ARCS','PFC Sigma CR','PFC Sigma PS','PFC Sigma RPF (Rotating Platform)','TC3 Constrained (Legacy)'],
+      'Tibial Baseplate':['ATTUNE Cementless Tibial','ATTUNE Cemented Tibial','PFC Sigma Tibial Tray'],
+      'Polyethylene Insert':['ATTUNE CR Insert','ATTUNE PS Insert','ATTUNE Rotating Platform Insert','Marathon HXLPE CR','Marathon HXLPE PS'],
+      'Patella Button':['ATTUNE Patella','PFC Sigma Patella'],
+      'Augment / Cone (Knee)':['ATTUNE Revision Tibial Augment','ATTUNE Revision Femoral Augment','Metal Block Augment','S-ROM Tibial Sleeve'],
+      'Stem Extension (Knee)':['ATTUNE Revision Stem','S-ROM Distal Stem — Press-fit','S-ROM Distal Stem — Cemented'],
+    },
+    hip:{
+      'Acetabular Cup':['Pinnacle Acetabular Shell (Cementless)','Pinnacle MBT Revision Shell','Solanas Press-Fit Cup (Short Stem System)'],
+      'Acetabular Liner':['Marathon XLPE CoP Liner','Biolox delta CoC Liner','DuoFix XLPE Liner'],
+      'Femoral Stem':['Summit Cementless (Primary)','Corail Cementless HA (Primary)','S-ROM Modular (Revision)','Exeter Polished Taper (Cemented)','Revitan Modular Revision Stem','Proxima HA Short Stem'],
+      'Femoral Head':['CoCr 28mm','CoCr 32mm','CoCr 36mm','CoCr 40mm','Biolox delta Ceramic 28mm','Biolox delta Ceramic 32mm','Biolox delta Ceramic 36mm','Large Head 40mm','Large Head 44mm'],
+      'Augment / Cone (Hip)':['Pinnacle Augment — Superior','Pinnacle Augment — Posterior'],
+      'Stem Extension (Hip)':['S-ROM Distal Stem Extension','Revision Cemented Long Stem','Revitan Fluted Tapered Stem'],
+    },
+  },
+  'Smith & Nephew':{color:'#0077c8',short:'S&N',
+    techLink:'https://www.smith-nephew.com/en/healthcare-professionals/products/orthopaedics/knee-replacement',
+    knee:{
+      'Femoral Component':['JOURNEY II CR (Bi-Cruciate Stabilized)','JOURNEY II BCS (Bi-Cruciate Stabilizing)','JOURNEY II XR (Extended Range)','LEGION CR','LEGION PS','LEGION HC (Highly Constrained)','LEGION Revision (Hinged)','GENESIS II CR/PS (Legacy)'],
+      'Tibial Baseplate':['JOURNEY II Tibial Baseplate','LEGION Tibial Tray','LEGION Modular Tibial','GENESIS II Tibial'],
+      'Polyethylene Insert':['OXINIUM CR Insert','OXINIUM PS Insert','VERILAST HXLPE Insert','Standard XLPE Insert'],
+      'Patella Button':['JOURNEY II Patella','LEGION Symmetric Patella'],
+      'Augment / Cone (Knee)':['REDAPT Tibial Cone Augment','LEGION Revision Block — Tibial','LEGION Revision Block — Femoral'],
+      'Stem Extension (Knee)':['LEGION Modular Stem Extension','REDAPT Metaphyseal Sleeve'],
+    },
+    hip:{
+      'Acetabular Cup':['R3 Acetabular Shell (Cementless)','REDAPT Revision Shell','Polarcup Monoblock','Meridian Press-fit Cup'],
+      'Acetabular Liner':['XLPE Liner','OXINIUM CoCr Liner','R3 CoC (Ceramic-on-Ceramic) Liner'],
+      'Femoral Stem':['Polarstem HA (Cementless Primary)','Anthology Hip (Primary)','Synergy HA (Cementless)','REDAPT Revision Stem (Modular)','SL Plus MIA (Cemented)','Providence HA Short Stem'],
+      'Femoral Head':['CoCr 28mm','CoCr 32mm','CoCr 36mm','CoCr 40mm','OXINIUM Head 28mm','OXINIUM Head 32mm','Biolox delta Ceramic'],
+      'Augment / Cone (Hip)':['REDAPT Modular Cup Augment — Superior','REDAPT Modular Cup Augment — Posterior'],
+      'Stem Extension (Hip)':['REDAPT Modular Distal Stem Extension','SL Plus Long Stem'],
+    },
+  },
+  'Exactech':{color:'#00843d',short:'EXT',
+    techLink:'https://www.exactech.com/surgeon-resources/',
+    knee:{
+      'Femoral Component':['Optetrak Logic CR','Optetrak Logic PS','Truliant CR (Cruciate-Retaining)','Truliant PS (Posterior-Stabilized)','Truliant CR+'],
+      'Tibial Baseplate':['Optetrak Tibial Baseplate','Truliant Tibial Tray'],
+      'Polyethylene Insert':['Conformit-E HXLPE CR Insert','Conformit-E HXLPE PS Insert'],
+      'Patella Button':['Optetrak Patella','Truliant Patella'],
+    },
+    hip:{
+      'Acetabular Cup':['Novation Crown Cup','Alteon Acetabular System','Equinoxe Cup (Short Stem System)'],
+      'Acetabular Liner':['Novation XLPE Liner','Alteon Ceramic Liner'],
+      'Femoral Stem':['Alteon HA Cementless Stem','Acufit Press-fit Stem','Equinoxe Short Stem'],
+      'Femoral Head':['CoCr 28mm','CoCr 32mm','CoCr 36mm','Ceramic Head 28mm','Ceramic Head 32mm'],
+    },
+  },
+  'Corin':{color:'#d4222a',short:'COR',
+    techLink:'https://www.coringroup.com/resources/clinical-evidence/',
+    knee:{
+      'Femoral Component':['Uniglide Unicompartmental Knee (Medial)','Uniglide Unicompartmental Knee (Lateral)'],
+      'Tibial Baseplate':['Uniglide Tibial Component'],
+      'Polyethylene Insert':['Uniglide Insert'],
+    },
+    hip:{
+      'Acetabular Cup':['Trinity Acetabular System (Cementless)','Cormet Hip Resurfacing Cup (Metal)'],
+      'Acetabular Liner':['Trinity XLPE Liner','Trinity CoC (Ceramic) Liner'],
+      'Femoral Stem':['MiniHip Short Stem (Cementless)','Optimys Short Curved Stem','Cormet Resurfacing Femoral Component','FMO Cemented Stem'],
+      'Femoral Head':['CoCr Head 28mm','CoCr Head 32mm','CoCr Head 36mm','Ceramic Head 28mm','Ceramic Head 32mm','Ceramic Head 36mm'],
+    },
+  },
+  'B. Braun Aesculap':{color:'#005a8e',short:'BBR',
+    techLink:'https://www.bbraun.com/en/products-and-therapies/orthopaedics.html',
+    knee:{
+      'Femoral Component':['Columbus CR (Cruciate-Retaining)','Columbus PS (Posterior-Stabilized)','Columbus TC3 (Constrained Condylar)','Columbus RHK (Rotating Hinge Knee)'],
+      'Tibial Baseplate':['Columbus Modular Tibial Tray','Columbus All-Poly Tibial'],
+      'Polyethylene Insert':['Columbus CR Insert','Columbus PS Insert','Columbus RHK Tibial Insert','X-Linked UHMWPE Insert'],
+      'Patella Button':['Columbus Anatomic Patella'],
+    },
+    hip:{
+      'Acetabular Cup':['Plasmacup SC (Cementless)','Allofit Cementless Cup','Plasmacup BiOM (Monoblock)'],
+      'Acetabular Liner':['XLPE Liner','CoC Ceramic Liner'],
+      'Femoral Stem':['BiCONTACT HA (Cementless)','Metha Short Stem (Cementless)','BiCONTACT P (Polished Cemented)','SL PLUS Cemented Stem'],
+      'Femoral Head':['CoCr Head 28mm','CoCr Head 32mm','CoCr Head 36mm','Ceramic Head 28mm','Ceramic Head 36mm'],
+    },
+  },
+  'Other / Custom':{color:'#6b7280',short:'OTH',
+    techLink:'',
+    knee:{
+      'Femoral Component':[],'Tibial Baseplate':[],'Polyethylene Insert':[],'Patella Button':[],
+      'Augment / Cone (Knee)':[],'Stem Extension (Knee)':[],'Other Component (Knee)':[],
+    },
+    hip:{
+      'Acetabular Cup':[],'Acetabular Liner':[],'Femoral Stem':[],'Femoral Head':[],
+      'Augment / Cone (Hip)':[],'Stem Extension (Hip)':[],'Other Component (Hip)':[],
+    },
+  },
+};
+
+// ── Multi-implant UI ──
+let modalImplants=[];
+
+function addImplantRow(implant=null){
+  const id='imp_'+uid();
+  const obj=implant||{id,joint:'',mfr:'',type:'',model:'',size:'',fixation:''};
+  if(!implant)obj.id=id;
+  modalImplants.push(obj);
+  renderImplantRows();
+}
+
+function removeImplantRow(id){
+  modalImplants=modalImplants.filter(i=>i.id!==id);
+  renderImplantRows();
+}
+
+function getImplantComponentsForJoint(mfr,joint){
+  if(!mfr||!IMPLANT_DB[mfr])return{};
+  const db=IMPLANT_DB[mfr];
+  if(joint==='Knee')return db.knee||{};
+  if(joint==='Hip')return db.hip||{};
+  // Both: merge all
+  return{...db.knee||{},...db.hip||{}};
+}
+
+function renderImplantRows(){
+  const container=document.getElementById('implant-rows');
+  const empty=document.getElementById('implant-empty');
+  if(!modalImplants.length){container.innerHTML='';empty.style.display='';return;}
+  empty.style.display='none';
+  container.innerHTML=modalImplants.map(imp=>{
+    const brandColor=(imp.mfr&&IMPLANT_DB[imp.mfr])?IMPLANT_DB[imp.mfr].color:'#9ca3af';
+    const brandShort=(imp.mfr&&IMPLANT_DB[imp.mfr])?IMPLANT_DB[imp.mfr].short:'?';
+    const techUrl=(imp.mfr&&IMPLANT_DB[imp.mfr])?IMPLANT_DB[imp.mfr].techLink:'';
+    const mfrOptions=Object.keys(IMPLANT_DB).map(m=>`<option value="${m}" ${imp.mfr===m?'selected':''}>${m}</option>`).join('');
+    const compMap=getImplantComponentsForJoint(imp.mfr,imp.joint);
+    const compOptions=Object.keys(compMap).map(c=>`<option value="${c}" ${imp.type===c?'selected':''}>${c}</option>`).join('');
+    const modelList=imp.mfr&&imp.type&&compMap[imp.type]?compMap[imp.type]:[];
+    const modelOptions=modelList.map(m=>`<option value="${m}" ${imp.model===m?'selected':''}>${m}</option>`).join('');
+    return`<div class="implant-row" id="irow-${imp.id}">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:3px;flex-shrink:0">
+        <div class="implant-brand-dot" style="background:${brandColor}" title="${imp.mfr||'No manufacturer'}">${brandShort}</div>
+        ${techUrl?`<a href="${techUrl}" target="_blank" title="Surgical technique PDF" style="font-size:9px;color:var(--primary)">📄</a>`:''}
+      </div>
+      <div class="implant-fields">
+        <select onchange="onImplantJointChange('${imp.id}',this.value)" style="font-size:12px;min-width:72px;flex:0 0 auto;font-weight:700;color:var(--primary)">
+          <option value="">Joint…</option>
+          <option value="Knee" ${imp.joint==='Knee'?'selected':''}>🦿 Knee</option>
+          <option value="Hip" ${imp.joint==='Hip'?'selected':''}>🦴 Hip</option>
+        </select>
+        <select onchange="onImplantMfrChange('${imp.id}',this.value)" style="font-size:12px">
+          <option value="">Manufacturer…</option>${mfrOptions}
+        </select>
+        <select onchange="onImplantTypeChange('${imp.id}',this.value)" style="font-size:12px" ${!imp.joint||!imp.mfr?'disabled':''}>
+          <option value="">Component type…</option>${compOptions}
+        </select>
+        <select onchange="onImplantModelChange('${imp.id}',this.value)" style="font-size:12px" ${!imp.type?'disabled':''}>
+          <option value="">Model / System…</option>${modelOptions}
+          ${imp.model&&!modelOptions?`<option value="${imp.model}" selected>${imp.model}</option>`:''}
+        </select>
+        <input value="${imp.size||''}" placeholder="Size (e.g. Fem 4, 52mm, 12×140…)" style="font-size:12px" onchange="updateImplantField('${imp.id}','size',this.value)">
+        <select onchange="updateImplantField('${imp.id}','fixation',this.value)" style="font-size:12px;max-width:110px">
+          <option value="">Fixation…</option>
+          <option ${imp.fixation==='Cemented'?'selected':''}>Cemented</option>
+          <option ${imp.fixation==='Cementless'?'selected':''}>Cementless</option>
+          <option ${imp.fixation==='HA-coated'?'selected':''}>HA-coated</option>
+          <option ${imp.fixation==='Hybrid'?'selected':''}>Hybrid</option>
+        </select>
+      </div>
+      <button class="btn-icon" onclick="removeImplantRow('${imp.id}')" title="Remove">🗑️</button>
+    </div>`;
+  }).join('');
+}
+
+function onImplantJointChange(id,joint){
+  const imp=modalImplants.find(i=>i.id===id);
+  if(imp){imp.joint=joint;imp.type='';imp.model='';}
+  renderImplantRows();
+}
+function onImplantMfrChange(id,mfr){
+  const imp=modalImplants.find(i=>i.id===id);
+  if(imp){imp.mfr=mfr;imp.type='';imp.model='';}
+  renderImplantRows();
+}
+function onImplantTypeChange(id,type){
+  const imp=modalImplants.find(i=>i.id===id);
+  if(imp){imp.type=type;imp.model='';}
+  renderImplantRows();
+}
+function onImplantModelChange(id,model){
+  const imp=modalImplants.find(i=>i.id===id);
+  if(imp)imp.model=model;
+}
+function updateImplantField(id,field,val){
+  const imp=modalImplants.find(i=>i.id===id);
+  if(imp)imp[field]=val;
+}
+
+// ── Case Summary Export ──
+function generateCaseSummary(){
+  // Collect current modal values (works for both new and edit)
+  const get=id=>document.getElementById(id)?.value.trim()||'';
+  const getSelect=id=>{const el=document.getElementById(id);return el?el.options[el.selectedIndex]?.text||'':''};
+  const date=get('c-date');
+  const name=get('c-name');
+  const hn=get('c-hn');
+  const age=get('c-age');
+  const sex=getSelect('c-sex');
+  const attending=get('c-attending');
+  const comorbid=get('c-comorbid');
+  const diagnosis=get('c-diagnosis');
+  const classification=get('c-classification');
+  const problem=get('c-problem');
+  const proc=getEffectiveProc();
+  const side=getSelect('c-side');
+  const role=getSelect('c-role');
+  const difficulty=get('c-difficulty');
+  const opname=get('c-opname');
+  const approach=get('c-approach');
+  const position=getSelect('c-position');
+  const anesthesia=getSelect('c-anesthesia');
+  const tourniquet=getSelect('c-tourniquet');
+  const optime=get('c-optime');
+  const ebl=get('c-ebl');
+  const txa=getSelect('c-txa');
+  const preFlx=get('c-rom-pre-flex');
+  const preExt=get('c-rom-pre-ext');
+  const preAbd=get('c-rom-pre-abd');
+  const preRot=get('c-rom-pre-rot');
+  const postFlx=get('c-rom-post-flex');
+  const postExt=get('c-rom-post-ext');
+  const postAbd=get('c-rom-post-abd');
+  const postRot=get('c-rom-post-rot');
+  const deformity=get('c-deformity');
+  const laxity=get('c-laxity');
+  const findings=get('c-findings');
+  const prevSurg=get('c-prev-surg');
+  const prevMfr=get('c-prev-mfr');
+  const prevModel=get('c-prev-model');
+  const prevReason=get('c-prev-reason');
+  const preop=get('c-preop');
+  const intraop=get('c-intraop');
+  const notes=get('c-notes');
+  const implantSummary=modalImplants.length?modalImplants.map(i=>`  - ${i.joint||''} / ${i.mfr||''} / ${i.type||''} / ${i.model||''} ${i.size?'('+i.size+')':''} ${i.fixation||''}`).join('\n'):'  Not recorded';
+  const interesting=document.getElementById('c-interesting')?.checked?'✅ YES — flagged as interesting case':'No';
+  const stars='★'.repeat(parseInt(difficulty)||0)||'Not rated';
+
+  const text=`========================================
+ARTHROPLASTY CASE SUMMARY
+Generated: ${new Date().toLocaleDateString()}
+========================================
+
+PATIENT INFORMATION
+-------------------
+Date of Surgery : ${date||'—'}
+Patient Name    : ${name||'—'}
+HN              : ${hn||'—'}
+Age / Sex       : ${age||'—'} yrs / ${sex||'—'}
+Attending       : ${attending||'—'}
+Role of Trainee : ${role||'—'}
+Difficulty      : ${stars}
+Interesting Case: ${interesting}
+
+CLINICAL BACKGROUND
+-------------------
+Diagnosis        : ${diagnosis||'—'}
+Classification   : ${classification||'—'}
+Primary Problem  : ${problem||'—'}
+Comorbidities    : ${comorbid||'—'}
+
+PRE-OPERATIVE CLINICAL FINDINGS
+---------------------------------
+Alignment/Deformity : ${deformity||'—'}
+Ligament Laxity     : ${laxity||'—'}
+Other Findings      : ${findings||'—'}
+
+RANGE OF MOTION
+Pre-operative  : Flexion ${preFlx||'?'}° | Ext deficit ${preExt||'0'}° | Abduction ${preAbd||'—'}° | IR/ER ${preRot||'—'}
+Post-operative : Flexion ${postFlx||'?'}° | Ext deficit ${postExt||'0'}° | Abduction ${postAbd||'—'}° | IR/ER ${postRot||'—'}
+
+${prevSurg||prevMfr?`PREVIOUS SURGERY HISTORY
+------------------------
+Prior Surgeries  : ${prevSurg||'—'}
+Prior Implant    : ${prevMfr||'—'} ${prevModel||''}
+Revision Reason  : ${prevReason||'—'}
+
+`:''}OPERATIVE DETAILS
+-----------------
+Procedure       : ${proc||'—'} (${side||'—'})
+Operation Name  : ${opname||'—'}
+Approach        : ${approach||'—'}
+Position        : ${position||'—'}
+Anesthesia      : ${anesthesia||'—'}
+Tourniquet      : ${tourniquet||'—'}
+Op Time         : ${optime?optime+' min':'—'}
+EBL             : ${ebl?ebl+' mL':'—'}
+TXA             : ${txa||'—'}
+
+IMPLANTS USED
+-------------
+${implantSummary}
+
+INTRAOPERATIVE FINDINGS
+-----------------------
+${intraop||'—'}
+
+OPERATIVE NOTES / TECHNIQUE
+----------------------------
+${preop||'—'}
+
+KEY LEARNING POINTS
+-------------------
+${notes||'—'}
+
+========================================
+PROMPT FOR AI CONVERSION:
+========================================
+Using the case summary above, please:
+1. Write an interesting case presentation suitable for an orthopedic arthroplasty fellowship conference (5–10 minute presentation format).
+2. Identify 3–5 key learning objectives for residents and fellows.
+3. Highlight the decision-making rationale for the surgical approach and implant selection.
+4. Suggest 2–3 relevant teaching points or common pitfalls related to this case.
+5. List relevant references or evidence-based guidelines supporting the management.
+========================================`;
+
+  document.getElementById('case-summary-output').style.display='';
+  document.getElementById('case-summary-text').value=text;
+  navigator.clipboard.writeText(text).then(()=>{
+    const btn=document.querySelector('#case-summary-output + button, [onclick="copyCaseSummaryText()"]');
+    // show toast
+    showToast('Case summary copied to clipboard!','success');
+  }).catch(()=>{/* clipboard may need user gesture — text is in textarea */});
+}
+
+function copyCaseSummaryText(){
+  const ta=document.getElementById('case-summary-text');
+  if(!ta)return;
+  ta.select();
+  ta.setSelectionRange(0,ta.value.length);
+  navigator.clipboard.writeText(ta.value).then(()=>showToast('Copied!','success')).catch(()=>{document.execCommand('copy');showToast('Copied!','success');});
+}
+
+function showToast(msg,type='info'){
+  let t=document.getElementById('lms-toast');
+  if(!t){t=document.createElement('div');t.id='lms-toast';t.style.cssText='position:fixed;bottom:calc(80px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%) translateY(20px);background:#1e293b;color:white;padding:10px 18px;border-radius:20px;font-size:13px;font-weight:600;z-index:9999;opacity:0;transition:all .3s;pointer-events:none';document.body.appendChild(t);}
+  t.textContent=msg;
+  if(type==='success')t.style.background='#16a34a';
+  else if(type==='error')t.style.background='#dc2626';
+  else t.style.background='#1e293b';
+  t.style.opacity='1';t.style.transform='translateX(-50%) translateY(0)';
+  clearTimeout(t._to);t._to=setTimeout(()=>{t.style.opacity='0';t.style.transform='translateX(-50%) translateY(20px)';},3000);
+}
+
+// ── Drive helper ──
+function syncDriveBtn(btnId,inputId){
+  const url=document.getElementById(inputId)?.value.trim();
+  const btn=document.getElementById(btnId);
+  if(!btn)return;
+  if(isValidUrl(url)){btn.style.display='';btn.href=url;}
+  else btn.style.display='none';
+}
+
+// ── Enhanced Drive link preview ──
+function updateDriveLinkPreview(){
+  const url=document.getElementById('c-drive-link')?.value.trim();
+  if(isValidUrl(url)){
+    document.getElementById('c-drive-linked-view').style.display='';
+    document.getElementById('c-drive-paste-view').style.display='none';
+    document.getElementById('c-drive-linked-url').textContent=url;
+    document.getElementById('c-drive-open').href=url;
+  }
+}
+
+// ── New clinical fields in saveCase/openCaseModal ──
+function getNewClinicalFields(){
+  return{
+    xrayLink:document.getElementById('c-xray-link')?.value.trim()||'',
+    intraopLink:document.getElementById('c-intraop-link')?.value.trim()||'',
+    postopLink:document.getElementById('c-postop-link')?.value.trim()||'',
+    rom:{
+      preFlx:document.getElementById('c-rom-pre-flex')?.value||'',
+      preExt:document.getElementById('c-rom-pre-ext')?.value||'',
+      preAbd:document.getElementById('c-rom-pre-abd')?.value||'',
+      preRot:document.getElementById('c-rom-pre-rot')?.value||'',
+      postFlx:document.getElementById('c-rom-post-flex')?.value||'',
+      postExt:document.getElementById('c-rom-post-ext')?.value||'',
+      postAbd:document.getElementById('c-rom-post-abd')?.value||'',
+      postRot:document.getElementById('c-rom-post-rot')?.value||'',
+    },
+    deformity:document.getElementById('c-deformity')?.value.trim()||'',
+    laxity:document.getElementById('c-laxity')?.value.trim()||'',
+    findings:document.getElementById('c-findings')?.value.trim()||'',
+    prevSurg:document.getElementById('c-prev-surg')?.value.trim()||'',
+    prevMfr:document.getElementById('c-prev-mfr')?.value.trim()||'',
+    prevModel:document.getElementById('c-prev-model')?.value.trim()||'',
+    prevReason:document.getElementById('c-prev-reason')?.value.trim()||'',
+    bearing:document.getElementById('c-bearing')?.value||'',
+    implants:[...modalImplants],
+    // Operative note fields
+    opname:document.getElementById('c-opname')?.value.trim()||'',
+    approach:document.getElementById('c-approach')?.value.trim()||'',
+    position:document.getElementById('c-position')?.value||'',
+    anesthesia:document.getElementById('c-anesthesia')?.value||'',
+    tourniquet:document.getElementById('c-tourniquet')?.value||'',
+    optime:document.getElementById('c-optime')?.value||'',
+    ebl:document.getElementById('c-ebl')?.value||'',
+    txa:document.getElementById('c-txa')?.value||'',
+    interesting:document.getElementById('c-interesting')?.checked||false,
+  };
+}
+
+function populateNewClinicalFields(c){
+  const setVal=(id,v)=>{const el=document.getElementById(id);if(el&&v!==undefined)el.value=v;};
+  setVal('c-xray-link',c.xrayLink);
+  setVal('c-intraop-link',c.intraopLink);
+  setVal('c-postop-link',c.postopLink);
+  syncDriveBtn('c-xray-open','c-xray-link');
+  syncDriveBtn('c-intraop-open','c-intraop-link');
+  syncDriveBtn('c-postop-open','c-postop-link');
+  if(c.rom){
+    setVal('c-rom-pre-flex',c.rom.preFlx);setVal('c-rom-pre-ext',c.rom.preExt);
+    setVal('c-rom-pre-abd',c.rom.preAbd);setVal('c-rom-pre-rot',c.rom.preRot);
+    setVal('c-rom-post-flex',c.rom.postFlx);setVal('c-rom-post-ext',c.rom.postExt);
+    setVal('c-rom-post-abd',c.rom.postAbd);setVal('c-rom-post-rot',c.rom.postRot);
+  }
+  setVal('c-deformity',c.deformity);setVal('c-laxity',c.laxity);setVal('c-findings',c.findings);
+  setVal('c-prev-surg',c.prevSurg);setVal('c-prev-mfr',c.prevMfr);
+  setVal('c-prev-model',c.prevModel);setVal('c-prev-reason',c.prevReason);
+  setVal('c-bearing',c.bearing);
+  // Operative note fields
+  setVal('c-opname',c.opname);setVal('c-approach',c.approach);
+  setVal('c-position',c.position);setVal('c-anesthesia',c.anesthesia);
+  setVal('c-tourniquet',c.tourniquet);setVal('c-optime',c.optime);
+  setVal('c-ebl',c.ebl);setVal('c-txa',c.txa);
+  const intEl=document.getElementById('c-interesting');
+  if(intEl)intEl.checked=!!c.interesting;
+  // implants
+  modalImplants=(c.implants||[]).map(i=>({joint:i.joint||'',id:i.id||uid(),...i}));
+  renderImplantRows();
+  // drive
+  if(c.driveLink){
+    document.getElementById('c-drive-link').value=c.driveLink;
+    document.getElementById('c-drive-linked-view').style.display='';
+    document.getElementById('c-drive-paste-view').style.display='none';
+    document.getElementById('c-drive-linked-url').textContent=c.driveLink;
+    document.getElementById('c-drive-open').href=c.driveLink;
+  }
+}
+
+// Patch saveCase to include new fields
+const _origSaveCase=saveCase;
+saveCase=function(){
+  const date=document.getElementById('c-date').value;
+  const proc=getEffectiveProc()==='Proc'?'':getEffectiveProc();
+  if(!date||!proc){alert('Date and procedure are required.');return;}
+  const driveLink=document.getElementById('c-drive-link')?.value.trim()||'';
+  const extra=getNewClinicalFields();
+  const caseData={
+    id:editingCaseIdx!==null?state.cases[editingCaseIdx].id:uid(),
+    date,hn:document.getElementById('c-hn').value.trim(),
+    name:document.getElementById('c-name').value.trim(),
+    age:document.getElementById('c-age').value,
+    sex:document.getElementById('c-sex').value,
+    attending:document.getElementById('c-attending').value.trim(),
+    comorbid:document.getElementById('c-comorbid').value.trim(),
+    diagnosis:document.getElementById('c-diagnosis').value.trim(),
+    classification:document.getElementById('c-classification').value.trim(),
+    problem:document.getElementById('c-problem').value.trim(),
+    proc,side:document.getElementById('c-side').value,
+    role:document.getElementById('c-role').value,
+    difficulty:parseInt(document.getElementById('c-difficulty').value)||0,
+    preop:document.getElementById('c-preop').value.trim(),
+    intraop:document.getElementById('c-intraop').value.trim(),
+    notes:document.getElementById('c-notes').value.trim(),
+    sizes:document.getElementById('c-sizes').value.trim(),
+    fixation:document.getElementById('c-fixation').value,
+    driveLink,...extra,
+    createdAt:editingCaseIdx!==null?state.cases[editingCaseIdx].createdAt:new Date().toISOString(),
+  };
+  if(editingCaseIdx!==null)state.cases[editingCaseIdx]=caseData;
+  else state.cases.push(caseData);
+  sw('lms_cases',state.cases);
+  closeCaseModal();renderCaseRequirements();renderCaseTable();updateDashboard();
+};
+
+// Patch openCaseModal to init implants and new fields
+const _origOpenCaseModal=openCaseModal;
+openCaseModal=function(idx=null){
+  modalImplants=[];
+  // Reset new fields
+  ['c-xray-link','c-intraop-link','c-postop-link','c-rom-pre-flex','c-rom-pre-ext','c-rom-pre-abd','c-rom-pre-rot',
+   'c-rom-post-flex','c-rom-post-ext','c-rom-post-abd','c-rom-post-rot',
+   'c-deformity','c-laxity','c-findings','c-prev-surg','c-prev-mfr','c-prev-model','c-prev-reason','c-bearing',
+   'c-opname','c-approach','c-optime','c-ebl'].forEach(id=>{
+    const el=document.getElementById(id);if(el)el.value='';
+  });
+  ['c-position','c-anesthesia','c-tourniquet','c-txa'].forEach(id=>{
+    const el=document.getElementById(id);if(el)el.selectedIndex=0;
+  });
+  const intEl=document.getElementById('c-interesting');if(intEl)intEl.checked=false;
+  ['c-xray-open','c-intraop-open','c-postop-open'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display='none';});
+  document.getElementById('c-drive-linked-view').style.display='none';
+  document.getElementById('c-drive-paste-view').style.display='';
+  renderImplantRows();
+  _origOpenCaseModal(idx);
+  if(idx!==null)populateNewClinicalFields(state.cases[idx]);
+};
+
+// ═══════════════════════════════════════════════════
+// CONFERENCE LOG
+// ═══════════════════════════════════════════════════
+if(!state.conferenceLog)state.conferenceLog=ls('lms_conf',[]);
+
+function renderConf(){
+  const list=document.getElementById('conf-list');
+  const badge=document.getElementById('conf-count-badge');
+  const entries=state.conferenceLog.sort((a,b)=>new Date(b.date)-new Date(a.date));
+  if(badge)badge.textContent=entries.length+' sessions';
+  if(!entries.length){list.innerHTML='<div class="empty-state"><div class="ei">🩺</div>No sessions logged yet.</div>';return;}
+  list.innerHTML=entries.map(e=>`
+    <div class="card" style="margin-bottom:10px;padding:14px">
+      <div style="display:flex;align-items:flex-start;gap:10px">
+        <div style="flex:1">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+            <span class="badge badge-blue">${formatDate(e.date)}</span>
+            <strong style="font-size:14px">${e.title||'Untitled Session'}</strong>
+          </div>
+          ${e.caseTitle?`<div style="font-size:12px;color:var(--gray-600);margin-bottom:4px">🏥 <strong>Case:</strong> ${e.caseTitle}${e.hn?' ('+e.hn+')':''}</div>`:''}
+          ${e.learning?`<div style="font-size:12px;color:var(--gray-700);margin-bottom:3px">💡 <strong>Learning:</strong> ${e.learning.substring(0,120)}${e.learning.length>120?'…':''}</div>`:''}
+          ${e.paper?`<div style="font-size:12px;color:var(--secondary)">📄 Journal Club: ${e.paper.substring(0,80)}${e.paper.length>80?'…':''}</div>`:''}
+        </div>
+        <div style="display:flex;flex-direction:column;gap:4px;flex-shrink:0">
+          ${isValidUrl(e.driveLink)?`<a href="${e.driveLink}" target="_blank" class="btn btn-xs btn-drive">📁</a>`:''}
+          <button class="btn-icon" onclick="openConfModal('${e.id}')">✏️</button>
+          <button class="btn-icon" onclick="deleteConf('${e.id}')">🗑️</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function onConfCaseSelect(caseId){
+  if(!caseId)return;
+  const c=state.cases.find(x=>x.id===caseId);
+  if(!c)return;
+  // Auto-fill case summary and HN from case log
+  const proc=c.proc||'';
+  const side=c.side||'';
+  const age=c.age?c.age+'y':'';
+  const sex=c.sex||'';
+  const diag=c.diagnosis||'';
+  const summary=[age+' '+sex,diag,proc+(side?' '+side:'')].filter(Boolean).join(' | ');
+  document.getElementById('conf-case').value=summary;
+  if(c.hn)document.getElementById('conf-hn').value=c.hn;
+  // Pre-fill learning if notes exist
+  if(c.notes&&!document.getElementById('conf-learning').value){
+    document.getElementById('conf-learning').value=c.notes;
+  }
+  // Pre-fill interesting points from findings/intraop
+  if(!document.getElementById('conf-interesting').value){
+    const pts=[c.findings,c.intraop].filter(Boolean).join('\n');
+    if(pts)document.getElementById('conf-interesting').value=pts.substring(0,400);
+  }
+}
+
+function openConfModal(editId=null){
+  const today=new Date().toISOString().split('T')[0];
+  ['conf-date','conf-title','conf-hn','conf-case','conf-interesting','conf-learning','conf-topics','conf-paper','conf-appraisal','conf-drive'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  document.getElementById('conf-edit-id').value=editId||'';
+  document.getElementById('conf-modal-title').textContent=editId?'Edit Session':'Log Conference Session';
+  document.getElementById('conf-date').value=today;
+  document.getElementById('conf-drive-open').style.display='none';
+  // Populate case selector
+  const sel=document.getElementById('conf-case-select');
+  if(sel){
+    const opts=state.cases.map(c=>{
+      const label=`${c.date||'?'} | ${c.proc||'?'} | ${c.name||'Unknown'} ${c.hn?'('+c.hn+')':''}${c.interesting?' 💡':''}`;
+      return`<option value="${c.id}">${label}</option>`;
+    }).join('');
+    sel.innerHTML=`<option value="">— Select a case from log —</option>${opts}`;
+    sel.value='';
+  }
+  if(editId){
+    const e=state.conferenceLog.find(x=>x.id===editId);
+    if(e){
+      document.getElementById('conf-date').value=e.date||today;
+      document.getElementById('conf-title').value=e.title||'';
+      document.getElementById('conf-hn').value=e.hn||'';
+      document.getElementById('conf-case').value=e.caseTitle||'';
+      document.getElementById('conf-interesting').value=e.interesting||'';
+      document.getElementById('conf-learning').value=e.learning||'';
+      document.getElementById('conf-topics').value=e.topics||'';
+      document.getElementById('conf-paper').value=e.paper||'';
+      document.getElementById('conf-appraisal').value=e.appraisal||'';
+      document.getElementById('conf-drive').value=e.driveLink||'';
+      syncDriveBtn('conf-drive-open','conf-drive');
+    }
+  }
+  document.getElementById('conf-modal').classList.add('open');
+}
+function closeConfModal(){document.getElementById('conf-modal').classList.remove('open');}
+function saveConf(){
+  const date=document.getElementById('conf-date').value;
+  if(!date){alert('Date is required.');return;}
+  const editId=document.getElementById('conf-edit-id').value;
+  const entry={
+    id:editId||uid(),date,
+    title:document.getElementById('conf-title').value.trim(),
+    hn:document.getElementById('conf-hn').value.trim(),
+    caseTitle:document.getElementById('conf-case').value.trim(),
+    interesting:document.getElementById('conf-interesting').value.trim(),
+    learning:document.getElementById('conf-learning').value.trim(),
+    topics:document.getElementById('conf-topics').value.trim(),
+    paper:document.getElementById('conf-paper').value.trim(),
+    appraisal:document.getElementById('conf-appraisal').value.trim(),
+    driveLink:document.getElementById('conf-drive').value.trim(),
+    createdAt:editId?(state.conferenceLog.find(x=>x.id===editId)||{}).createdAt||new Date().toISOString():new Date().toISOString(),
+  };
+  if(editId){const idx=state.conferenceLog.findIndex(x=>x.id===editId);if(idx>=0)state.conferenceLog[idx]=entry;else state.conferenceLog.push(entry);}
+  else state.conferenceLog.push(entry);
+  sw('lms_conf',state.conferenceLog);
+  closeConfModal();renderConf();
+}
+function deleteConf(id){if(!confirm('Delete this session?'))return;state.conferenceLog=state.conferenceLog.filter(e=>e.id!==id);sw('lms_conf',state.conferenceLog);renderConf();}
+
+// ═══════════════════════════════════════════════════
+// WARD ROUND
+// ═══════════════════════════════════════════════════
+if(!state.wardPatients)state.wardPatients=ls('lms_ward',[]);
+if(!state.wardList)state.wardList=ls('lms_ward_list',['Ward 10N','Ward 11N','Ward 12N','Ward 14','ICU','Step-down','Rehab Unit']);
+let wardFilter='active';
+
+function syncWardFromCases(){
+  const existing=new Set(state.wardPatients.map(w=>w.caseId));
+  let added=0;
+  state.cases.forEach(c=>{
+    if(!existing.has(c.id)){
+      state.wardPatients.push({caseId:c.id,ward:'',status:'active',dischargeDate:'',dailyEntries:[],driveLink:''});
+      added++;
+    }
+  });
+  sw('lms_ward',state.wardPatients);
+  renderWard();
+  if(added>0)alert(`${added} patient(s) added to ward round.`);
+  else alert('All cases already in ward round.');
+}
+
+function filterWard(f,el){wardFilter=f;document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));if(el)el.classList.add('active');renderWard();}
+
+function renderWard(){
+  const list=document.getElementById('ward-list');
+  let patients=[...state.wardPatients];
+  if(wardFilter==='active')patients=patients.filter(p=>p.status!=='discharged');
+  if(wardFilter==='discharged')patients=patients.filter(p=>p.status==='discharged');
+  // Sorting
+  const sortVal=document.getElementById('ward-sort-select')?.value||'pod-asc';
+  patients.sort((a,b)=>{
+    const ca=state.cases.find(x=>x.id===a.caseId)||{};
+    const cb=state.cases.find(x=>x.id===b.caseId)||{};
+    const podA=ca.date?Math.floor((Date.now()-new Date(ca.date))/86400000):0;
+    const podB=cb.date?Math.floor((Date.now()-new Date(cb.date))/86400000):0;
+    const lastA=a.dailyEntries?.length?a.dailyEntries[a.dailyEntries.length-1]:null;
+    const surgA=lastA?.surgeon||ca.attending||'';
+    const surgB=(b.dailyEntries?.length?b.dailyEntries[b.dailyEntries.length-1]:null)?.surgeon||cb.attending||'';
+    if(sortVal==='pod-asc')return podA-podB;
+    if(sortVal==='pod-desc')return podB-podA;
+    if(sortVal==='name')return(ca.name||'').localeCompare(cb.name||'');
+    if(sortVal==='date-desc')return new Date(cb.date||0)-new Date(ca.date||0);
+    if(sortVal==='surgeon')return surgA.localeCompare(surgB);
+    return 0;
+  });
+  if(!patients.length){list.innerHTML='<div class="empty-state"><div class="ei">🛏</div>No patients match this filter.</div>';return;}
+  list.innerHTML=patients.map(p=>{
+    const c=state.cases.find(x=>x.id===p.caseId)||{};
+    const lastEntry=p.dailyEntries?.length?p.dailyEntries[p.dailyEntries.length-1]:null;
+    const daysPostOp=c.date?Math.floor((Date.now()-new Date(c.date))/(86400000)):null;
+    const surgeon=lastEntry?.surgeon||c.attending||'';
+    const opname=lastEntry?.opname||c.opname||c.proc||'';
+    // Discharge criteria count from latest entry
+    const dcCriteria=lastEntry?.dischargeCriteria||{};
+    const dcMet=Object.values(dcCriteria).filter(Boolean).length;
+    const dcTotal=8;
+    const dcBadge=dcMet>0?`<span class="badge badge-${dcMet===dcTotal?'green':'orange'}" style="font-size:10px">DC ${dcMet}/${dcTotal}</span>`:'';
+    return`<div class="card" style="margin-bottom:10px;padding:14px">
+      <div style="display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap">
+        <div style="flex:1;min-width:200px">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px">
+            <strong>${c.name||'Unknown Patient'}</strong>
+            ${c.hn?`<span class="badge badge-gray">${c.hn}</span>`:''}
+            <span class="badge badge-blue">${c.proc||'—'}</span>
+            ${daysPostOp!==null?`<span class="badge badge-orange">POD ${daysPostOp}</span>`:''}
+            ${dcBadge}
+            ${p.status==='discharged'?'<span class="badge badge-green">Discharged</span>':'<span class="badge badge-red">Active</span>'}
+          </div>
+          <div style="font-size:12px;color:var(--gray-500);margin-bottom:4px">
+            📅 ${formatDate(c.date)} &nbsp;|&nbsp;
+            🏥 ${p.ward||'<em>Ward not set</em>'}
+            ${surgeon?` &nbsp;|&nbsp; 👨‍⚕️ ${surgeon}`:''}
+            ${lastEntry?` &nbsp;|&nbsp; Last entry: ${formatDate(lastEntry.date)}`:''}
+          </div>
+          ${opname?`<div style="font-size:12px;color:var(--gray-600);margin-bottom:4px">🩺 ${opname}</div>`:''}
+          ${lastEntry?`<div style="font-size:12px;color:var(--gray-600)">
+            ${lastEntry.pain!==undefined&&lastEntry.pain!==''?`💊 Pain: ${lastEntry.pain}/10 `:''}
+            ${lastEntry.rom?`🦵 ROM: ${lastEntry.rom} `:''}
+            ${lastEntry.ambulation?`🚶 ${lastEntry.ambulation}`:''}
+          </div>`:'<div style="font-size:12px;color:var(--gray-400)"><em>No daily entries yet</em></div>'}
+        </div>
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <button class="btn btn-sm btn-primary" onclick="openWardModal('${p.caseId}')">+ Round Entry</button>
+          ${p.status!=='discharged'?`<button class="btn btn-sm btn-outline" onclick="dischargePatient('${p.caseId}')">Discharge</button>`:`<button class="btn btn-sm btn-outline" onclick="reactivatePatient('${p.caseId}')">Re-admit</button>`}
+          ${isValidUrl(p.driveLink)?`<a href="${p.driveLink}" target="_blank" class="btn btn-xs btn-drive">📁 Photos</a>`:''}
+          <button class="btn-icon" onclick="deleteWardPatient('${p.caseId}')">🗑️</button>
+        </div>
+      </div>
+      ${p.dailyEntries?.length?`
+        <details style="margin-top:10px">
+          <summary style="font-size:12px;font-weight:600;color:var(--gray-600);cursor:pointer">Round History (${p.dailyEntries.length} entries)</summary>
+          <div style="margin-top:8px;display:flex;flex-direction:column;gap:6px">
+            ${[...p.dailyEntries].reverse().map(e=>renderWardEntry(e,p.caseId)).join('')}
+          </div>
+        </details>`:''}
+    </div>`;
+  }).join('');
+}
+
+function renderWardEntry(e,caseId){
+  const dcLabels={
+    'dc-pain':'Pain (oral)','dc-ambulation':'Ambulation','dc-wound':'Wound',
+    'dc-medical':'Medical','dc-social':'Social support','dc-pt':'PT/OT',
+    'dc-rom':'ROM target','dc-education':'Education'
+  };
+  const dc=e.dischargeCriteria||{};
+  const dcMet=Object.values(dc).filter(Boolean).length;
+  const dcHtml=dcMet>0?`<div style="margin-top:4px;display:flex;gap:4px;flex-wrap:wrap">${Object.entries(dc).map(([k,v])=>`<span style="font-size:10px;padding:2px 5px;border-radius:4px;background:${v?'#dcfce7':'#fee2e2'};color:${v?'#166534':'#991b1b'}">${v?'✓':'✗'} ${dcLabels[k]||k}</span>`).join('')}</div>`:'' ;
+  return`<div style="background:var(--gray-50);border-radius:6px;padding:8px 10px;font-size:12px">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:3px;flex-wrap:wrap">
+      <strong>${formatDate(e.date)}</strong>
+      ${e.location?`<span class="badge badge-gray">${e.location}</span>`:''}
+      ${e.pod!==undefined&&e.pod!==''?`<span class="badge badge-orange">POD ${e.pod}</span>`:''}
+      ${e.surgeon?`<span style="color:var(--gray-500)">👨‍⚕️ ${e.surgeon}</span>`:''}
+      ${e.pain!==''&&e.pain!==undefined?`<span style="color:${e.pain>6?'var(--danger)':e.pain>3?'var(--accent)':'var(--secondary)'}">Pain ${e.pain}/10</span>`:''}
+      ${e.temp?`<span>🌡 ${e.temp}°C</span>`:''}
+      ${e.hct?`<span>Hct ${e.hct}%</span>`:''}
+      ${dcMet>0?`<span style="font-size:10px;background:${dcMet===8?'#dcfce7':'#fef3c7'};color:${dcMet===8?'#166534':'#92400e'};padding:2px 6px;border-radius:4px;font-weight:600">DC ${dcMet}/8</span>`:''}
+      <button class="btn-icon" style="margin-left:auto;font-size:12px" onclick="deleteWardEntry('${caseId}','${e.id}')">🗑️</button>
+    </div>
+    ${e.opname?`<div style="color:var(--gray-600)">🩺 ${e.opname}</div>`:''}
+    ${e.rom?`<div>ROM: ${e.rom}</div>`:''}
+    ${e.ambulation?`<div>🚶 ${e.ambulation}</div>`:''}
+    ${e.intake||e.urine?`<div>I/O: ${e.intake?e.intake+'mL in':''} ${e.urine?'/ '+e.urine+'mL urine':''}</div>`:''}
+    ${e.problems?`<div style="color:var(--danger)">⚠️ ${e.problems}</div>`:''}
+    ${dcHtml}
+    ${isValidUrl(e.driveLink)?`<a href="${e.driveLink}" target="_blank" style="color:var(--drive);font-size:11px">📁 Photos</a>`:''}
+  </div>`;
+}
+
+let wardModalCaseId=null;
+function openWardModal(caseId){
+  wardModalCaseId=caseId;
+  document.getElementById('ward-case-id').value=caseId;
+  document.getElementById('ward-entry-id').value='';
+  document.getElementById('ward-modal-title').textContent='Add Round Entry';
+  document.getElementById('ward-date').value=new Date().toISOString().split('T')[0];
+  ['ward-location','ward-pod','ward-pain','ward-temp','ward-hct','ward-rom','ward-input','ward-urine','ward-problems','ward-drive','ward-surgeon','ward-opname'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  document.getElementById('ward-ambulation').value='';
+  document.getElementById('ward-drive-open').style.display='none';
+  // Reset discharge criteria checkboxes
+  ['dc-pain','dc-ambulation','dc-wound','dc-medical','dc-social','dc-pt','dc-rom','dc-education'].forEach(id=>{const el=document.getElementById(id);if(el)el.checked=false;});
+  updateDcSummary();
+  // Pre-fill ward and surgeon from case
+  const p=state.wardPatients.find(x=>x.caseId===caseId);
+  if(p?.ward)document.getElementById('ward-location').value=p.ward;
+  const c=state.cases.find(x=>x.id===caseId);
+  if(c){
+    if(c.date){const pod=Math.floor((Date.now()-new Date(c.date))/86400000);document.getElementById('ward-pod').value=pod;}
+    if(c.attending)document.getElementById('ward-surgeon').value=c.attending;
+    if(c.opname)document.getElementById('ward-opname').value=c.opname;
+    else if(c.proc)document.getElementById('ward-opname').value=c.proc+(c.side?' '+c.side:'');
+  }
+  // Update ward datalist
+  const dl=document.getElementById('ward-datalist');
+  if(dl)dl.innerHTML=state.wardList.map(w=>`<option value="${w}">`).join('');
+  document.getElementById('ward-modal').classList.add('open');
+}
+function closeWardModal(){document.getElementById('ward-modal').classList.remove('open');wardModalCaseId=null;}
+
+function updateDcSummary(){
+  const ids=['dc-pain','dc-ambulation','dc-wound','dc-medical','dc-social','dc-pt','dc-rom','dc-education'];
+  const checked=ids.filter(id=>document.getElementById(id)?.checked).length;
+  const el=document.getElementById('dc-summary');
+  if(el){
+    if(checked===0)el.textContent='';
+    else if(checked===ids.length)el.innerHTML='🎉 <strong>All criteria met — ready for discharge!</strong>';
+    else el.textContent=`${checked} / ${ids.length} criteria met`;
+  }
+}
+
+// Add discharge criteria checkbox listeners (works whether DOM ready or not)
+(function attachDcListeners(){
+  const ids=['dc-pain','dc-ambulation','dc-wound','dc-medical','dc-social','dc-pt','dc-rom','dc-education'];
+  const attach=()=>ids.forEach(id=>{const el=document.getElementById(id);if(el&&!el._dcBound){el.addEventListener('change',updateDcSummary);el._dcBound=true;}});
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',attach);
+  else attach();
+})();
+
+function saveWardEntry(){
+  const caseId=document.getElementById('ward-case-id').value;
+  const date=document.getElementById('ward-date').value;
+  if(!date){alert('Date required.');return;}
+  const location=document.getElementById('ward-location').value.trim();
+  if(location&&!state.wardList.includes(location)){state.wardList.push(location);sw('lms_ward_list',state.wardList);}
+  // Discharge criteria
+  const dcIds=['dc-pain','dc-ambulation','dc-wound','dc-medical','dc-social','dc-pt','dc-rom','dc-education'];
+  const dischargeCriteria={};
+  dcIds.forEach(id=>{dischargeCriteria[id]=document.getElementById(id)?.checked||false;});
+  const entry={
+    id:uid(),date,location,
+    surgeon:document.getElementById('ward-surgeon').value.trim(),
+    opname:document.getElementById('ward-opname').value.trim(),
+    pod:document.getElementById('ward-pod').value,
+    pain:document.getElementById('ward-pain').value,
+    temp:document.getElementById('ward-temp').value,
+    hct:document.getElementById('ward-hct').value,
+    rom:document.getElementById('ward-rom').value.trim(),
+    intake:document.getElementById('ward-input').value,
+    urine:document.getElementById('ward-urine').value,
+    ambulation:document.getElementById('ward-ambulation').value,
+    problems:document.getElementById('ward-problems').value.trim(),
+    driveLink:document.getElementById('ward-drive').value.trim(),
+    dischargeCriteria,
+  };
+  const p=state.wardPatients.find(x=>x.caseId===caseId);
+  if(p){
+    if(!p.dailyEntries)p.dailyEntries=[];
+    p.dailyEntries.push(entry);
+    if(location)p.ward=location;
+  }
+  sw('lms_ward',state.wardPatients);
+  closeWardModal();renderWard();
+}
+function deleteWardEntry(caseId,entryId){
+  if(!confirm('Delete this entry?'))return;
+  const p=state.wardPatients.find(x=>x.caseId===caseId);
+  if(p)p.dailyEntries=p.dailyEntries.filter(e=>e.id!==entryId);
+  sw('lms_ward',state.wardPatients);renderWard();
+}
+function dischargePatient(caseId){
+  const p=state.wardPatients.find(x=>x.caseId===caseId);
+  if(p){p.status='discharged';p.dischargeDate=new Date().toISOString().split('T')[0];}
+  sw('lms_ward',state.wardPatients);renderWard();
+}
+function reactivatePatient(caseId){
+  const p=state.wardPatients.find(x=>x.caseId===caseId);
+  if(p){p.status='active';p.dischargeDate='';}
+  sw('lms_ward',state.wardPatients);renderWard();
+}
+function deleteWardPatient(caseId){
+  if(!confirm('Remove from ward round?'))return;
+  state.wardPatients=state.wardPatients.filter(p=>p.caseId!==caseId);
+  sw('lms_ward',state.wardPatients);renderWard();
+}
+
+// showTab extension for new tabs
+const _origShowTab=showTab;
+showTab=function(name,el){
+  _origShowTab(name,el);
+  if(name==='conference')renderConf();
+  if(name==='wardround')renderWard();
+};
+
+// ═══════════════════════════════════════════════════
+// AI IMAGE SCAN SYSTEM
+// ═══════════════════════════════════════════════════
+let appSettings=(function(){try{return JSON.parse(localStorage.getItem('lms_settings')||'{}');}catch(e){return{};}})();
+
+function openSettingsModal(){
+  document.getElementById('settings-api-key').value=appSettings.anthropicKey||'';
+  document.getElementById('settings-model').value=appSettings.aiModel||'claude-haiku-4-5-20251001';
+  document.getElementById('settings-test-result').style.display='none';
+  document.getElementById('settings-modal').classList.add('open');
+}
+function closeSettingsModal(){document.getElementById('settings-modal').classList.remove('open');}
+function toggleKeyVisibility(){
+  const el=document.getElementById('settings-api-key');
+  el.type=el.type==='password'?'text':'password';
+}
+function saveApiSettings(){
+  appSettings.anthropicKey=document.getElementById('settings-api-key').value.trim();
+  appSettings.aiModel=document.getElementById('settings-model').value;
+  try{localStorage.setItem('lms_settings',JSON.stringify(appSettings));}catch(e){}
+  closeSettingsModal();
+  showToast('AI settings saved.','success');
+}
+async function testApiKey(){
+  const key=document.getElementById('settings-api-key').value.trim();
+  const model=document.getElementById('settings-model').value;
+  const el=document.getElementById('settings-test-result');
+  if(!key){el.style.display='';el.innerHTML='<span style="color:var(--danger)">Please enter an API key first.</span>';return;}
+  el.style.display='';el.innerHTML='<div style="display:flex;align-items:center;gap:6px"><div class="scan-spinner"></div>Testing connection…</div>';
+  try{
+    const resp=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({model,max_tokens:16,messages:[{role:'user',content:'Say "OK"'}]})
+    });
+    if(resp.ok){el.innerHTML='<span style="color:var(--secondary)">✓ API key is valid and working!</span>';}
+    else{const d=await resp.json();el.innerHTML='<span style="color:var(--danger)">✗ Error: '+(d.error?.message||resp.status)+'</span>';}
+  }catch(e){el.innerHTML='<span style="color:var(--danger)">✗ Connection error: '+e.message+'</span>';}
+}
+
+// ── Core: read image file as base64 ──
+function readImageAsBase64(file){
+  return new Promise((resolve,reject)=>{
+    const r=new FileReader();
+    r.onload=e=>{
+      const dataUrl=e.target.result;
+      resolve({base64:dataUrl.split(',')[1],mediaType:file.type||'image/jpeg'});
+    };
+    r.onerror=reject;
+    r.readAsDataURL(file);
+  });
+}
+
+// ── Core: call Claude vision API ──
+async function callClaudeVision(base64,mediaType,prompt){
+  const apiKey=appSettings.anthropicKey;
+  if(!apiKey){openSettingsModal();showToast('Enter your Anthropic API key first.','error');return null;}
+  const model=appSettings.aiModel||'claude-haiku-4-5-20251001';
+  try{
+    const resp=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-api-key':apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({
+        model,max_tokens:2048,
+        messages:[{role:'user',content:[
+          {type:'image',source:{type:'base64',media_type:mediaType,data:base64}},
+          {type:'text',text:prompt}
+        ]}]
+      })
+    });
+    if(!resp.ok){
+      const err=await resp.json().catch(()=>({}));
+      throw new Error(err.error?.message||`HTTP ${resp.status}`);
+    }
+    const data=await resp.json();
+    return data.content?.[0]?.text||'';
+  }catch(e){
+    showToast('AI Error: '+e.message,'error');
+    return null;
+  }
+}
+
+// ── Parse JSON from AI response (tolerant of markdown) ──
+function parseAIJson(text){
+  if(!text)return null;
+  const cleaned=text.replace(/```json\s*/gi,'').replace(/```\s*/g,'').trim();
+  try{return JSON.parse(cleaned);}catch{}
+  const match=cleaned.match(/[\[{][\s\S]*[\]}]/);
+  if(match){try{return JSON.parse(match[0]);}catch{}}
+  return null;
+}
+
+// ── Scan: Patient Info ──
+async function handlePatientScan(file){
+  if(!file)return;
+  showScanLoading('patient-scan-status','Analyzing patient information…');
+  const{base64,mediaType}=await readImageAsBase64(file);
+  const prompt=`You are a medical data entry assistant. Analyze this image — it may be a patient ID card, wristband, clinic letter, referral form, or registration document.
+
+Return ONLY valid JSON (no markdown, no explanation) with these exact keys (empty string if not found):
+{
+  "name": "patient full name",
+  "hn": "hospital number, patient ID, or medical record number",
+  "age": "age as integer only (compute from DOB if needed)",
+  "sex": "Male or Female",
+  "attending": "referring or attending physician name",
+  "comorbid": "all underlying diseases and comorbidities as comma-separated list",
+  "diagnosis": "primary orthopedic diagnosis",
+  "classification": "any classification used (e.g. Kellgren-Lawrence grade IV, Garden III)",
+  "problem": "chief complaint or primary presenting problem"
+}`;
+  const result=await callClaudeVision(base64,mediaType,prompt);
+  hideScanLoading('patient-scan-status');
+  if(!result)return;
+  const data=parseAIJson(result);
+  if(!data){showToast('Could not parse AI response.','error');return;}
+  let filled=0;
+  const setTxt=(id,val)=>{if(val){const el=document.getElementById(id);if(el){el.value=val;filled++;}}};
+  setTxt('c-name',data.name);setTxt('c-hn',data.hn);setTxt('c-age',data.age);
+  setTxt('c-attending',data.attending);setTxt('c-comorbid',data.comorbid);
+  setTxt('c-diagnosis',data.diagnosis);setTxt('c-classification',data.classification);
+  setTxt('c-problem',data.problem);
+  if(data.sex){
+    const el=document.getElementById('c-sex');
+    if(el){const sl=data.sex.toLowerCase();const opt=Array.from(el.options).find(o=>o.value.toLowerCase().startsWith(sl[0]));if(opt){el.value=opt.value;filled++;}}
+  }
+  showScanPreview('patient-scan-preview',base64,mediaType);
+  showToast(`✓ Filled ${filled} patient fields from scan.`,'success');
+}
+
+// ── Scan: Operative Note ──
+async function handleOpNoteScan(file){
+  if(!file)return;
+  showScanLoading('opnote-scan-status','Reading operative note…');
+  const{base64,mediaType}=await readImageAsBase64(file);
+  const prompt=`You are a medical scribe. Analyze this image of an operative note, surgical record, anesthesia chart, or OR documentation.
+
+Return ONLY valid JSON (no markdown) with these exact keys (empty string if not found):
+{
+  "opname": "full operation name as written",
+  "approach": "surgical approach (e.g. Medial parapatellar, Direct Anterior Approach, Posterior)",
+  "position": "patient position (Supine / Lateral decubitus (R) / Lateral decubitus (L) / Prone / Beach chair)",
+  "anesthesia": "anesthesia type (Spinal / Spinal + Sedation / General / Regional (nerve block) / Combined spinal-epidural)",
+  "tourniquet": "tourniquet use (Yes — full procedure / Yes — cementing only / No)",
+  "optime": "operation time in minutes as integer only",
+  "ebl": "estimated blood loss in mL as integer only",
+  "txa": "TXA used (IV TXA / Topical TXA / Both IV + Topical / No)",
+  "attending": "primary operating surgeon name",
+  "details": "additional technique details, key findings, or notes"
+}`;
+  const result=await callClaudeVision(base64,mediaType,prompt);
+  hideScanLoading('opnote-scan-status');
+  if(!result)return;
+  const data=parseAIJson(result);
+  if(!data){showToast('Could not parse operative note.','error');return;}
+  let filled=0;
+  const setTxt=(id,val)=>{if(val){const el=document.getElementById(id);if(el){el.value=val;filled++;}}};
+  setTxt('c-opname',data.opname);setTxt('c-approach',data.approach);
+  setTxt('c-optime',data.optime);setTxt('c-ebl',data.ebl);
+  if(data.attending){const el=document.getElementById('c-attending');if(el&&!el.value){el.value=data.attending;filled++;}}
+  if(data.details){const el=document.getElementById('c-preop');if(el){el.value=(el.value?el.value+'\n':'')+data.details;filled++;}}
+  // Select fields — fuzzy match to option text
+  const matchSel=(id,val,map)=>{
+    if(!val)return;const el=document.getElementById(id);if(!el)return;
+    const vl=val.toLowerCase();
+    for(const[k,patterns]of Object.entries(map)){if(patterns.some(p=>vl.includes(p))){el.value=k;filled++;return;}}
+    // Try direct text match
+    Array.from(el.options).forEach(o=>{if(o.text.toLowerCase().includes(vl.substring(0,5))&&vl.length>3){el.value=o.value;filled++;}});
+  };
+  matchSel('c-position',data.position,{'Supine':['supine'],'Lateral decubitus (R)':['lateral r','right lat'],'Lateral decubitus (L)':['lateral l','left lat'],'Prone':['prone'],'Beach chair':['beach']});
+  matchSel('c-anesthesia',data.anesthesia,{'Spinal':['spinal'],'General':['general','g.a.','ga '],'Regional (nerve block)':['regional','nerve block','block'],'Spinal + Sedation':['sedation'],'Combined spinal-epidural':['cse','combined','epidural']});
+  matchSel('c-tourniquet',data.tourniquet,{'Yes — full procedure':['full procedure','throughout','yes full','entire'],'Yes — cementing only':['cement'],'No':['no tourniquet','without tourniquet','no ']});
+  matchSel('c-txa',data.txa,{'IV TXA':['iv txa','intravenous','systemic'],'Topical TXA':['topical','intra-articular','local'],'Both IV + Topical':['both','iv and topical','iv + topical'],'No':['no txa','not used','none']});
+  showScanPreview('opnote-scan-preview',base64,mediaType);
+  showToast(`✓ Filled ${filled} operative note fields.`,'success');
+}
+
+// ── Scan: Implant Stickers ──
+async function handleImplantScan(file){
+  if(!file)return;
+  showScanLoading('implant-scan-status','Identifying implant components…');
+  const{base64,mediaType}=await readImageAsBase64(file);
+  const prompt=`You are an expert orthopedic implant identification specialist. Analyze this image showing implant sticker labels, package labels, or sticker sheets from an orthopedic surgical case.
+
+Identify ALL implant components visible. For each one, extract its details.
+
+Return ONLY a valid JSON array (no markdown, no explanation):
+[
+  {
+    "joint": "Knee or Hip",
+    "mfr": "manufacturer name — use one of: Zimmer Biomet, Stryker, DePuy Synthes (J&J), Smith & Nephew, Exactech, Corin, B. Braun Aesculap, Other / Custom",
+    "type": "component type — use one of: Femoral Component, Tibial Baseplate, Polyethylene Insert, Patella Button, Acetabular Cup, Acetabular Liner, Femoral Stem, Femoral Head, Augment / Cone, Stem Extension, Other",
+    "model": "exact model or system name from the sticker (e.g. Persona CR, NexGen LCCK, Triathlon PS, Accolade II)",
+    "size": "size specification as written on sticker",
+    "lot": "lot number or catalog/reference number if visible",
+    "fixation": "Cemented or Cementless or HA-coated (infer from label if possible, otherwise empty)"
+  }
+]
+
+If multiple stickers or only one sticker — include ALL. Return only valid JSON array.`;
+  const result=await callClaudeVision(base64,mediaType,prompt);
+  hideScanLoading('implant-scan-status');
+  if(!result)return;
+  const data=parseAIJson(result);
+  if(!data||!Array.isArray(data)){showToast('Could not parse implant data from image.','error');return;}
+  let added=0;
+  data.forEach(imp=>{
+    const mfr=fuzzyMatchMfr(imp.mfr||'');
+    const joint=(imp.joint||'').toLowerCase().includes('hip')?'Hip':(imp.joint||'').toLowerCase().includes('knee')?'Knee':'';
+    const type=fuzzyMatchComponentType(imp.type||'',mfr,joint);
+    const model=fuzzyMatchModel(imp.model||'',mfr,joint,type);
+    const sizeStr=(imp.size||'')+(imp.lot?' [Lot: '+imp.lot+']':'');
+    const fixation=fuzzyMatchFixation(imp.fixation||'');
+    const id='imp_'+uid();
+    modalImplants.push({id,joint,mfr,type,model,size:sizeStr,fixation});
+    added++;
+  });
+  renderImplantRows();
+  showScanPreview('implant-scan-preview',base64,mediaType);
+  showToast(`✓ Added ${added} implant component${added!==1?'s':''} from scan.`,'success');
+}
+
+// ── Fuzzy matchers ──
+function fuzzyMatchMfr(raw){
+  if(!raw)return'';
+  const rl=raw.toLowerCase();
+  const mfrs=Object.keys(IMPLANT_DB);
+  const exact=mfrs.find(m=>m.toLowerCase()===rl);if(exact)return exact;
+  const checks=[
+    [m=>rl.includes('zimmer')&&m.includes('zimmer')],
+    [m=>rl.includes('stryker')&&m.includes('stryker')],
+    [m=>(rl.includes('depuy')||rl.includes('j&j')||rl.includes('johnson'))&&m.includes('depuy')],
+    [m=>(rl.includes('smith')||rl.includes('nephew'))&&m.includes('smith')],
+    [m=>rl.includes('exactech')&&m.includes('exactech')],
+    [m=>rl.includes('corin')&&m.includes('corin')],
+    [m=>(rl.includes('braun')||rl.includes('aesculap'))&&m.includes('braun')],
+  ];
+  for(const[fn]of checks){const m=mfrs.find(m=>fn(m.toLowerCase()));if(m)return m;}
+  return'';
+}
+
+function fuzzyMatchComponentType(raw,mfr,joint){
+  if(!raw)return'';
+  const db=IMPLANT_DB[mfr];
+  const compMap=db?(joint==='Hip'?db.hip:joint==='Knee'?db.knee:{...db.knee||{},...db.hip||{}}):{};
+  const types=Object.keys(compMap);
+  const rl=raw.toLowerCase();
+  if(types.length){
+    const exact=types.find(t=>t.toLowerCase()===rl);if(exact)return exact;
+    const partial=types.find(t=>{const tl=t.toLowerCase();return rl.includes(tl.split(' ')[0])||tl.includes(rl.split(' ')[0]);});
+    if(partial)return partial;
+  }
+  // Generic fallback
+  if(rl.includes('femoral')&&(rl.includes('stem')||rl.includes('hip')))return'Femoral Stem';
+  if(rl.includes('femoral')||rl.includes('condyle'))return'Femoral Component';
+  if(rl.includes('tibial')&&(rl.includes('base')||rl.includes('tray')||rl.includes('plate')))return'Tibial Baseplate';
+  if(rl.includes('poly')||rl.includes('insert'))return'Polyethylene Insert';
+  if(rl.includes('patell'))return'Patella Button';
+  if(rl.includes('acetab')||rl.includes('cup')||rl.includes('shell'))return'Acetabular Cup';
+  if(rl.includes('liner'))return'Acetabular Liner';
+  if(rl.includes('femoral head')||rl.includes('head'))return'Femoral Head';
+  if(rl.includes('cone')||rl.includes('augment')||rl.includes('wedge'))return joint==='Hip'?'Augment / Cone (Hip)':'Augment / Cone (Knee)';
+  if(rl.includes('stem ext')||rl.includes('distal stem'))return joint==='Hip'?'Stem Extension (Hip)':'Stem Extension (Knee)';
+  return raw;
+}
+
+function fuzzyMatchModel(raw,mfr,joint,type){
+  if(!raw)return raw;
+  const db=IMPLANT_DB[mfr];if(!db||!type)return raw;
+  const compMap=joint==='Hip'?db.hip:joint==='Knee'?db.knee:{...db.knee||{},...db.hip||{}};
+  const models=compMap[type]||[];if(!models.length)return raw;
+  const rl=raw.toLowerCase();
+  const exact=models.find(m=>m.toLowerCase()===rl);if(exact)return exact;
+  const words=rl.split(/\s+/).filter(w=>w.length>3);
+  const partial=models.find(m=>{
+    const ml=m.toLowerCase();
+    return words.some(w=>ml.includes(w))||ml.split(/\s+/).some(w=>w.length>3&&rl.includes(w));
+  });
+  return partial||raw;
+}
+
+function fuzzyMatchFixation(raw){
+  if(!raw)return'';
+  const rl=raw.toLowerCase();
+  if(rl.includes('cemented')&&!rl.includes('un'))return'Cemented';
+  if(rl.includes('ha')||rl.includes('hydroxy'))return'HA-coated';
+  if(rl.includes('cementless')||rl.includes('press-fit')||rl.includes('uncemented'))return'Cementless';
+  return'';
+}
+
+// ── UI helpers ──
+function showScanLoading(id,msg){
+  const el=document.getElementById(id);
+  if(el){el.style.display='';el.innerHTML=`<div style="display:flex;align-items:center;gap:8px;padding:8px 10px;background:#eff6ff;border-radius:6px;font-size:12px;color:#1d4ed8"><div class="scan-spinner"></div><span>${msg}</span></div>`;}
+}
+function hideScanLoading(id){const el=document.getElementById(id);if(el)el.style.display='none';}
+function showScanPreview(id,base64,mediaType){
+  const el=document.getElementById(id);
+  if(el){
+    el.style.display='';
+    el.innerHTML=`<div style="display:flex;align-items:center;gap:8px;padding:6px;background:var(--gray-50);border-radius:6px"><img src="data:${mediaType};base64,${base64}" style="width:52px;height:52px;object-fit:cover;border-radius:5px;border:1px solid var(--gray-200)" alt="scanned image"><div style="flex:1"><div style="font-size:11px;font-weight:600;color:var(--secondary)">✓ Image scanned</div><div style="font-size:10px;color:var(--gray-400)">Tap to dismiss</div></div><button onclick="this.closest('#${id}').style.display='none'" style="background:none;border:none;color:var(--gray-400);cursor:pointer;font-size:16px;padding:4px">×</button></div>`;
+  }
+}
+</script>
+
+<style>
+/* Implant rows */
+.implant-row{display:flex;align-items:center;gap:6px;padding:7px 0;border-bottom:1px solid var(--gray-100)}
+.implant-row:last-child{border-bottom:none}
+.implant-brand-dot{width:30px;height:30px;border-radius:6px;display:flex;align-items:center;justify-content:center;color:white;font-size:9px;font-weight:800;flex-shrink:0;text-align:center;line-height:1}
+.implant-fields{display:flex;gap:5px;flex:1;flex-wrap:wrap}
+.implant-fields select,.implant-fields input{flex:1;min-width:100px;font-size:12px!important;padding:5px 7px}
+@media(max-width:768px){.implant-fields{flex-direction:column}.implant-fields select,.implant-fields input{min-width:unset;width:100%}}
+/* Ward filter chips */
+#tab-wardround .chip{cursor:pointer}
+/* Clinical grid subfolders */
+@media(max-width:600px){.clin-subfolder-grid{grid-template-columns:1fr!important}}
+/* AI Scan */
+.scan-btn{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;background:linear-gradient(135deg,#7c3aed,#6d28d9);color:white;border:none;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;letter-spacing:.02em}
+.scan-btn:hover{background:linear-gradient(135deg,#6d28d9,#5b21b6)}
+.scan-btn:active{transform:scale(.97)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.scan-spinner{width:14px;height:14px;border:2px solid #bfdbfe;border-top-color:#2563eb;border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0}
+.scan-status{display:none;margin-top:6px}
+.scan-preview{display:none;margin-top:6px}
+</style>
+
+<!-- ═══ AI SETTINGS MODAL ═══ -->
+<div id="settings-modal" class="modal-overlay">
+  <div class="modal-box" style="max-width:480px">
+    <div class="modal-header">
+      <h3>⚙️ AI Vision Settings</h3>
+      <button class="modal-close" onclick="closeSettingsModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <div style="background:#fef3c7;border:1px solid #fbbf24;border-radius:8px;padding:10px 12px;font-size:12px;color:#92400e;margin-bottom:14px">
+        <strong>🔑 Your API key is stored only in this browser's localStorage</strong> — it never leaves your device except when making direct API calls to Anthropic. Do not use this on a shared computer.
+      </div>
+      <div class="form-group">
+        <label>Anthropic API Key</label>
+        <div style="display:flex;gap:6px">
+          <input id="settings-api-key" type="password" placeholder="sk-ant-api03-…" style="flex:1;font-family:monospace">
+          <button class="btn btn-xs btn-outline" onclick="toggleKeyVisibility()">👁</button>
+        </div>
+        <div style="font-size:11px;color:var(--gray-400);margin-top:4px">Get your key at <a href="https://console.anthropic.com" target="_blank" style="color:var(--primary)">console.anthropic.com</a></div>
+      </div>
+      <div class="form-group">
+        <label>AI Model</label>
+        <select id="settings-model">
+          <option value="claude-haiku-4-5-20251001">Claude Haiku (fast &amp; cheap — recommended)</option>
+          <option value="claude-sonnet-4-5">Claude Sonnet (more accurate, higher cost)</option>
+        </select>
+        <div style="font-size:11px;color:var(--gray-400);margin-top:4px">Haiku is ideal for scanning — fast and accurate enough for structured extraction.</div>
+      </div>
+      <div id="settings-test-result" style="display:none;margin-top:8px"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeSettingsModal()">Cancel</button>
+      <button class="btn btn-outline" onclick="testApiKey()" style="margin-right:auto">🧪 Test key</button>
+      <button class="btn btn-primary" onclick="saveApiSettings()">💾 Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Hidden file inputs for image scanning -->
+<input type="file" id="scan-patient-input" accept="image/*" capture="environment" style="display:none" onchange="handlePatientScan(this.files[0]);this.value=''">
+<input type="file" id="scan-opnote-input" accept="image/*" capture="environment" style="display:none" onchange="handleOpNoteScan(this.files[0]);this.value=''">
+<input type="file" id="scan-implant-input" accept="image/*" capture="environment" style="display:none" onchange="handleImplantScan(this.files[0]);this.value=''">
+
+<!-- PWA: register service worker for offline use + auto-updates from the hosted source -->
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function (err) {
+      console.log('SW registration skipped:', err);
+    });
+  });
+}
+</script>
+</body>
+</html>
